@@ -83,18 +83,17 @@ This is perfect for testing, but it only works while the Mac is serving it, and 
 
 ## 5. Install it on the tablet for good (offline, home-screen icon)
 
-The app is just static files, so any https host works. The free, simple option is **GitHub Pages**:
+**Live at https://bharathm256.github.io/sprouts/** (GitHub Pages, from the `main` branch of
+[bharathm256/sprouts](https://github.com/bharathm256/sprouts)). The repository is public; it holds no personal data:
+your child's name and progress stay on the tablet only.
 
-1. Create a GitHub repository (e.g. `sprouts`) and upload this folder's contents.
-   On the free plan the repository is public. The code holds no personal data: your child's name and
-   progress stay on the tablet only.
-2. Repository → Settings → Pages → *Deploy from a branch* → `main` / root → Save.
-   After a minute you get `https://<your-username>.github.io/sprouts/`.
-3. On the Fire tablet open that address in **Silk** → menu (⋮) → **Add to Home Screen** (or *Install app*).
-4. Open it once while online. After that it works offline. Test by turning on Airplane mode and opening it.
+1. On the Fire tablet open that address in **Silk** → menu (⋮) → **Add to Home Screen** (or *Install app*).
+2. Open it once while online. After that it works offline. Test by turning on Airplane mode and opening it.
 
-**Updating later:** change files, bump `VERSION` in `sw.js` (e.g. `sprouts-v2`), upload. The tablet picks
-up the new version the next time the app is opened online (sometimes it takes a second open).
+**Updating later:** change files, run `./tests/run-tests.sh`, bump `VERSION` in `sw.js`, then
+`git commit -am "…" && git push`. GitHub Pages rebuilds in a minute or two, and the tablet picks up the new
+version the next time the app is opened online (sometimes it takes a second open).
+Progress is tied to this address, so keep using the same one.
 
 **Optional real APK** (full screen, no browser bar): wrap the same files with Capacitor
 (`npm i @capacitor/core @capacitor/cli @capacitor/android`, `npx cap init`, `npx cap add android`, build in
