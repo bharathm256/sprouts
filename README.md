@@ -1,0 +1,176 @@
+# Sprouts
+
+(Formerly "Number Sprouts". Saved progress and old backup files still work.)
+
+Math and spelling practice for kids (Kindergarten, Grade 1, Grade 2) that runs on a Fire tablet. It works offline,
+has no accounts or ads, and keeps everything on the tablet.
+
+- **Math**: 21 skills; **Spelling**: 17 skills, all aligned to US Common Core
+- **Journeys**: every skill is a path of 20 stages (Seed → Forest, 4 stages per difficulty level). Finish a stage to unlock the next, earn up to 3 stars each. **One new stage per skill per day**: after passing a stage, the next one opens tomorrow (replaying earlier stages is always allowed). More stages can be released later (`data/journey.js`)
+- **Avatar**: build your own kid (skin, hair, shirt) and dress it with shop items. It cheers on the question screen: jumps for joy when right, looks sad when wrong, then cheers you up
+- **No repeats**: questions (especially spelling words) aren't repeated within a stage and are spread out over time
+- Spelling words are **read aloud** by the tablet's built-in voice (tap *Hear it* to repeat), with a picture and a sentence
+- Retry after a wrong answer, a **mistake detective** that spots common slips, and **picture explanations**
+- Coins, stars, perks, a shop, daily goal and streak
+- A **garden** where mastered skills bloom, and **wilt** if they go unpractised (5-question "watering" review)
+- **Celebrations**: confetti "party poppers" and a cheer for right answers, a gentle wobble and "Oops!" for wrong ones, a big burst when a skill blooms
+- **Sounds** made by the app itself (no sound files). Speaker button in the top bar mutes them
+- **Printable worksheets**: pick one or more skills, print a kid-friendly sheet, then enter the answers to earn coins for that day
+- **Parent corner** (PIN): name, friends, pet and interests for story problems, grade lock, daily goal, sounds/animations, progress report, worksheets, backup/restore
+
+## 1. Run the automated tests
+
+```bash
+./tests/run-tests.sh
+```
+This checks every skill at every level (thousands of generated questions), the mistake detective,
+story problems, spelling word lists (well-formed, no answer showing on screen, believable wrong choices), scoring, streaks, wilting, journeys (stars, unlocking, releasing new stages), no repeated words, avatar drawings, worksheets (codes, repeatable questions, marking, which day gets the credit) and backup/restore. It should finish with **All 150 tests passed**.
+You can also open `tests/tests.html` in any browser.
+
+## 2. Try it on the Mac
+
+Open `index.html` in Chrome (double-click works). To see the tablet layout: right-click → Inspect →
+device toolbar (phone/tablet icon) → set the size to **960 × 600** (landscape) or **600 × 960** (portrait).
+
+- `index.html?demo=1` opens a **demo** child ("Maya") with sample progress. Use it for exploring the screens:
+  it saves separately, so it never touches real progress.
+- Without `?demo=1` you get the real first-run welcome screen.
+
+## 3. Try it on the Fire tablet (same Wi-Fi)
+
+```bash
+./serve.sh
+```
+It prints an address like `http://192.168.1.25:8000` (your Mac's address). Open it in **Silk** on the tablet.
+If macOS asks whether Python may accept incoming connections, click **Allow**. Press Ctrl+C to stop.
+
+This is perfect for testing, but it only works while the Mac is serving it, and it won't work offline
+(browsers only allow offline apps over https).
+
+## 4. Hand-test checklist
+
+| Try this | You should see |
+|---|---|
+| First open | Welcome screen asks for name and grade |
+| Tap a skill | Its journey map: stages along a path, your avatar standing at the next stage |
+| Play a stage | Progress dots fill green (first try), light green (second try) or coral (missed) |
+| Answer right | "Correct! +N coins", the avatar jumps with arms up and says "Woohoo!" |
+| Answer wrong | The avatar looks sad ("Oh no…"), then gives a thumbs-up: "You can do it!" |
+| Finish a stage | Stars pop in, coins added. Passed: "Stage N opens tomorrow" (a moon on the map). Not passed: *Try again* |
+| Same skill, same day | The next stage shows a moon and "Opens tomorrow"; earlier stages can still be replayed |
+| Answer wrong once | "Not quite…" or a purple **Mistake detective** tip, plus *Try again* / *Show me the answer* |
+| Grade 2 → Two-digit addition, answer 10 too low on a carrying question | Detective: "forgot to carry the 1", then 3 "Mistake practice: Carrying" questions |
+| Wrong twice (or *Show me the answer*) | The answer, hint, a **Show me** picture (number line, blocks, ten frame, coins…) and *Next question* |
+| Get 5 right in a row | +20 bonus coins |
+| Finish all stages of a skill | "Skill complete!", +50 coins, full flower in the garden |
+| Reach today's goal | "Daily goal done! +25 coins" |
+| Shop | Each avatar item shows your avatar wearing it. Buying puts it on; *Wear it* switches back later |
+| My avatar | Change skin, hair, hair colour, shirt; pick from your wardrobe; *Strike a pose!* |
+| Lock button (top right) | Create a PIN, then edit name, friends, pet, interests, grade, goal, wilt days |
+| Story problems after setting interests | Questions use the child's name, friends, pet and interests |
+| Demo → Learn | "3 flowers need water" → *Water them* → 5 review questions → "Garden watered!" |
+| Parent corner → Download backup, then Restore from backup | Progress comes back the same |
+| Right answer | Confetti from both bottom corners, a praise word, a happy chime |
+| Wrong answer | The card wobbles, a droopy sprout says "Oops! Try again", a soft "uh-oh" sound |
+| Learn → **Spelling** → Grade 1 → Vowel teams | Picture, sentence with a blank, the word is read aloud, 3 spellings to tap |
+| Tap a wrong spelling | It's crossed out, the detective explains (e.g. "Listen for the vowel team oa"), tap again |
+| Spelling stages 3–4 / 5 | Letter tiles, then the full alphabet keyboard |
+| Speaker button (top bar) | Sounds off / on |
+| Parent corner → Worksheets → pick skills → Make worksheet | Preview of the sheet, then **Print** |
+| Enter answers for that sheet | Each answer marked ✓/✗, coins and stars added, celebration if 80% or more |
+| Rotate the tablet | Layout switches between side-by-side and stacked |
+| Close Silk and reopen | Progress is still there |
+
+## 5. Install it on the tablet for good (offline, home-screen icon)
+
+The app is just static files, so any https host works. The free, simple option is **GitHub Pages**:
+
+1. Create a GitHub repository (e.g. `sprouts`) and upload this folder's contents.
+   On the free plan the repository is public. The code holds no personal data: your child's name and
+   progress stay on the tablet only.
+2. Repository → Settings → Pages → *Deploy from a branch* → `main` / root → Save.
+   After a minute you get `https://<your-username>.github.io/sprouts/`.
+3. On the Fire tablet open that address in **Silk** → menu (⋮) → **Add to Home Screen** (or *Install app*).
+4. Open it once while online. After that it works offline. Test by turning on Airplane mode and opening it.
+
+**Updating later:** change files, bump `VERSION` in `sw.js` (e.g. `sprouts-v2`), upload. The tablet picks
+up the new version the next time the app is opened online (sometimes it takes a second open).
+
+**Optional real APK** (full screen, no browser bar): wrap the same files with Capacitor
+(`npm i @capacitor/core @capacitor/cli @capacitor/android`, `npx cap init`, `npx cap add android`, build in
+Android Studio), then copy the `.apk` to the tablet and allow *Settings → Security → Apps from Unknown Sources*.
+Needs Node.js and Android Studio installed.
+
+## 6. Spelling
+
+Aligned to the US Common Core ELA standards (Foundational Skills and Language) for K–2. Sight words follow the Dolch lists.
+
+| Grade | Skills (standard) |
+|---|---|
+| K | First sounds (RF.K.3a), Last sounds (RF.K.2d), Middle vowels (RF.K.3b), Spell short words like *cat* (L.K.2d), Sight words (RF.K.3c) |
+| 1 | sh, ch, th, wh, ck (RF.1.3a), Blends (RF.1.2b), Magic e (RF.1.3c), Vowel teams ai/ay/ee/ea/oa (RF.1.3c), Adding -s/-es/-ed/-ing (RF.1.3f), Tricky words (RF.1.3g) |
+| 2 | More vowel teams igh/oo/ou/ow/oi/oy/ew/ue (RF.2.3b), Bossy r ar/or/er/ir/ur (RF.2.3), Spelling rules for endings: double, drop e, y→i (L.2.2d), Compound words (L.2.4d), Contractions (L.2.2c), Tricky words (RF.2.3f) |
+
+Levels: **1** pick the right spelling · **2** fill in the missing letters · **3** spell with a few letter tiles ·
+**4** more tiles · **5** full alphabet. The mistake detective knows spelling slips too: missing magic e, b/d mix-ups,
+dropped blend letters, wrong vowel team, er/ir/ur, sound-alike words (their/there), apostrophes, and ending rules.
+
+Words, pictures and sentences are in `data/spelling.js`, one line each, so they're easy to add to. On worksheets,
+spelling questions show the picture and sentence, and a **For grown-ups** page lists what to read aloud.
+
+If the tablet has no text-to-speech voice, the *Hear it* button is hidden; the picture and sentence still work.
+On Fire tablets: Settings → Accessibility → Text-to-Speech should have a voice installed.
+
+## 7. Worksheets
+
+1. Parent corner → **Worksheets** → pick the date and one or more skills, then **Make worksheet** → **Print**.
+   Each skill prints **every question of its next journey stage** (same count and difficulty as in the app).
+   Tick *Add an answer key page* if you want one for yourself.
+2. Your child writes answers in the boxes and colours the flower at the end.
+3. Parent corner → Worksheets → **Enter answers** → type what was written (leave a box empty if skipped)
+   → **Check answers**. Each skill's section **plays that stage**: half right passes it (2 points per right answer, same stars as
+   in the app), and the next stage opens the following day. If the child already moved up a stage that day
+   in that skill, the sheet counts as practice only. Right answers earn the usual coins, plus 25 for 80% or more
+   and a star for a perfect sheet. They count toward the daily goal and the streak (journeys are earned in the app). Practice is credited to the
+   sheet's date when that doesn't break the streak order, otherwise to today. Each sheet can only be marked once.
+
+**Printing:** Fire tablets can only print if a printer service is set up (Settings → Connected devices →
+Printing). The easy way is to open Sprouts on your computer (`./serve.sh` address or your GitHub Pages
+link), make and print the sheet there, then on the tablet type the **sheet code** printed at the bottom
+(Worksheets → "Printed on another device?"). The code always rebuilds the exact same questions and answers.
+On a computer you can also choose *Save as PDF* in the print dialog to keep sheets for later.
+
+## 8. Changing the questions
+
+| File | What it controls |
+|---|---|
+| `data/journey.js` | The stages of every journey. Add new ones at the end to release them |
+| `data/shop.js` | Shop items and avatar colours. New avatar items also need a drawing in `js/avatar.js` |
+| `data/curriculum.js` | Which skills are in each grade, their order and names |
+| `data/spelling.js` | Spelling skills, word lists, pictures, sentences and tricky-word misspellings |
+| `data/word-problems.js` | Story problems and interest packs, plain text with `{name}`, `{a}` etc. Add as many as you like |
+| `js/generators.js` | How number questions are made and how levels change them |
+| `js/detective.js` | Mistake patterns and their messages |
+| `js/visuals.js` | The "Show me" pictures |
+
+After any change, run `./tests/run-tests.sh`. It catches broken templates, impossible answers and so on.
+
+## Files
+
+```
+index.html  manifest.webmanifest  sw.js   app shell, install info, offline cache
+css/app.css                               styles
+js/core.js logic.js store.js app.js       helpers, scoring rules, saving, screens
+js/worksheets.js fx.js                    printable worksheets, celebrations, sounds and read-aloud
+js/spelling.js subjects.js                spelling questions, list of subjects
+js/journey.js avatar.js                   journey rules and no-repeat picking, the avatar drawing
+data/spelling.js                          spelling curriculum and words
+js/generators.js detective.js visuals.js  questions, mistake detective, pictures
+data/curriculum.js word-problems.js       editable content
+fonts/ icons/                             bundled so nothing loads from the internet
+tests/                                    automated tests
+serve.sh                                  serve on Wi-Fi for the tablet
+```
+
+Notes: the PIN is a simple child lock, not real security. Clearing Silk's site data erases progress,
+so use *Download backup* in the Parent corner now and then.

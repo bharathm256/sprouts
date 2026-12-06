@@ -1,0 +1,15 @@
+{
+  "name": "Sprouts",
+  "short_name": "Sprouts",
+  "description": "Math and spelling practice for kids, grades K to 2.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#cfeaff",
+  "theme_color": "#23a85f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

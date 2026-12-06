@@ -1,0 +1,446 @@
+/* Automated checks for Sprouts. Run with tests/run-tests.sh (Mac) or open tests/tests.html in a browser. */
+(function () {
+  const results = NS.testResults = [];
+  const test = (name, fn) => { try { fn(); results.push({ name, ok: true }); } catch (e) { results.push({ name, ok: false, err: String(e && e.message || e) }); } };
+  const ok = (c, m) => { if (!c) throw new Error(m || 'assertion failed'); };
+  const eq = (a, b, m) => { if (a !== b) throw new Error(`${m || ''} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
+
+  const profile = { name: 'Maya', friends: ['Sam', 'Ava', 'Leo'], pet: 'Biscuit', interests: ['dinosaurs', 'space'] };
+  const ALL = NS.allSkills();
+  const checkSpell = (q, s, L) => {
+    const where = `${s.id} L${L} "${q.a}"`;
+    ok(typeof q.a === 'string' && /^[a-z']+$/.test(q.a), 'bad answer ' + where);
+    ok(q.h && q.say && q.v, 'missing hint, read-aloud text or picture: ' + where);
+    ok(!/undefined|NaN/.test(JSON.stringify(q)), 'undefined in ' + where);
+    if (q.mode === 'choice') {
+      ok(q.choices.includes(q.a), 'answer not among choices ' + where);
+      eq(new Set(q.choices).size, q.choices.length, 'duplicate choices ' + where);
+      ok(q.choices.length >= 3, 'too few choices ' + where);
+    } else {
+      eq(q.mode, 'letters', where);
+      [...q.a].forEach(ch => ok(q.keys.includes(ch), `tile "${ch}" missing for ${where}`));
+      const visible = [q.shown, q.sentence].join(' ').toLowerCase();
+      if (q.a.length >= 3) ok(!new RegExp(`(^|[^a-z'])${q.a}($|[^a-z'])`).test(visible), 'answer visible on screen: ' + where + ' / ' + visible);
+    }
+    if (q.sentence) eq((q.sentence.match(/____/g) || []).length, 1, 'one blank ' + where);
+    ok(NS.vis.render(q.v).includes('wtiles'), 'show-me picture ' + where);
+    const said = (q.say.toLowerCase().match(new RegExp(`(^|[^a-z'])${q.v.word.replace("'", "\\'")}(?=$|[^a-z'])`, 'g')) || []).length;
+    eq(said, 1, `the word should be spoken exactly once: "${q.say}"`);
+    eq(NS.diagWord(q, q.a), null, 'detective must stay quiet on a right answer');
+  };
+  const gen = (s, L, f) => NS.GEN[s.gen](L, f || null, s.p || {}, { profile });
+  const N = 400;
+
+  /* ---------- curriculum ---------- */
+  test('curriculum has grades K, 1 and 2 in math and spelling', () => { eq(NS.CURRICULUM.map(g => g.id).join(','), 'K,1,2'); eq(NS.SPELLING_CURRICULUM.map(g => g.id).join(','), 'K,1,2'); });
+  test('math skills stay first so old worksheet codes keep working', () =>
+    eq(NS.allSkills().slice(0, 21).map(s => s.id).join(), NS.CURRICULUM.flatMap(g => g.skills.map(s => s.id)).join()));
+  test('every spelling skill names a Common Core standard', () =>
+    NS.SPELLING_CURRICULUM.forEach(g => g.skills.forEach(s => ok(/^(RF|L)\.(K|1|2)\.\d/.test(s.std) && s.std.includes('.' + g.id + '.'), s.id + ' ' + s.std))));
+  test('spelling word lists: every entry is well-formed', () => {
+    const uses = {};
+    NS.SPELLING_CURRICULUM.forEach(g => g.skills.forEach(s => (uses[s.p.list] = uses[s.p.list] || []).push(s.p)));
+    Object.entries(NS.SPELL).forEach(([list, entries]) => {
+      ok(uses[list], 'list not used by any skill: ' + list);
+      eq(new Set(entries.map(x => x.split('|')[0])).size, entries.length, 'duplicate word in ' + list);
+      entries.forEach(str => uses[list].forEach(p => {
+        const e = NS.parseSpell(str, p.kind === 'letter' ? 'word' : p.kind);
+        ok(/^[a-z']+$/.test(e.word), `${list}: bad word in "${str}"`);
+        if (e.sent) eq((e.sent.match(/_/g) || []).length, 1, `${list}: sentence needs exactly one _ : ${str}`);
+        if (p.patterns) ok(p.patterns.some(pt => e.word.includes(pt)), `${list}: "${e.word}" has none of the patterns`);
+        if (p.cat === 'silente') ok(/[aeiou][^aeiou]e$/.test(e.word), `${list}: ${e.word} should be vowel-consonant-e`);
+        if (p.kind === 'letter') eq(e.word.length, 3, 'short-vowel words have 3 letters: ' + e.word);
+        if (e.miss) { ok(e.miss.length >= 3, 'needs 3 misspellings: ' + str); e.miss.forEach(m => ok(m !== e.word, 'misspelling equals word ' + str)); }
+        if (p.kind === 'suffix') ok(NS.SPELL_RULES[e.rule], 'unknown rule in ' + str);
+      }));
+    });
+  });
+  test('spelling levels: 1-2 are tap choices, 3-4 letter tiles, 5 the full alphabet', () => {
+    ['sp-k-cvc', 'sp-1-digraph', 'sp-2-suffix', 'sp-2-contract'].forEach(id => {
+      const s = ALL.find(x => x.id === id);
+      for (let i = 0; i < 50; i++) {
+        eq(gen(s, 1).mode, 'choice', id); eq(gen(s, 2).mode, 'choice', id);
+        const t3 = gen(s, 3), t5 = gen(s, 5);
+        eq(t3.mode, 'letters'); ok(t3.keys.length < 20, 'few tiles at level 3'); ok(t5.keys.length >= 26, 'full alphabet at level 5');
+      }
+    });
+  });
+  test('every skill has a unique id and an existing generator', () => {
+    const ids = new Set();
+    ALL.forEach(s => { ok(NS.GEN[s.gen], `${s.id}: no generator "${s.gen}"`); ok(!ids.has(s.id), 'duplicate id ' + s.id); ids.add(s.id); });
+  });
+
+  /* ---------- every generator, every level ---------- */
+  ALL.forEach(s => test(`${s.id}: ${N * 5} questions are valid (answer, hint, pictures)`, () => {
+    for (let L = 1; L <= 5; L++) for (let i = 0; i < N; i++) {
+      const q = gen(s, L);
+      ok(typeof q.q === 'string' && q.q.length > 2, 'missing question text');
+      if (s.subj === 'spelling') { checkSpell(q, s, L); continue; }
+      ok(Number.isInteger(q.a) && q.a >= 0, `bad answer ${q.a} for "${q.q}"`);
+      ok(q.a < 10000, 'answer too long for the keypad: ' + q.a);
+      ok(q.h, 'missing hint for ' + q.q);
+      ok(!/undefined|NaN|\{\w+\}/.test(q.q), 'unfilled text: ' + q.q);
+      if (q.v) { const h = NS.vis.render(q.v); ok(h.length > 20 && !/undefined|NaN/.test(h), `picture broken (${q.v.t}) for "${q.q}"`); }
+      if (q.show) { const h = NS.vis.render(q.show, { inQuestion: 1 }); ok(h && !/undefined|NaN/.test(h), 'question picture broken for ' + q.q); }
+      eq(NS.diag(q, q.a), null, 'detective must stay quiet on a right answer');
+    }
+  }));
+
+  test('sums shown on screen match the stored answer', () => {
+    let checked = 0;
+    ALL.forEach(s => { for (let L = 1; L <= 5; L++) for (let i = 0; i < 200; i++) {
+      const q = gen(s, L), m = q.q.match(/^(\d+)((?: [+−] (?:\d+|\?))+) = (\?|\d+)$/);
+      if (!m) continue;
+      const toks = q.q.replace(' = ', ' = ').split(' ');
+      // replace "?" with the answer and check both sides balance
+      const nums = toks.map(t => (t === '?' ? q.a : t));
+      const eqAt = nums.indexOf('='); let lhs = +nums[0];
+      for (let k = 1; k < eqAt; k += 2) lhs = nums[k] === '+' ? lhs + +nums[k + 1] : lhs - +nums[k + 1];
+      eq(lhs, +nums[eqAt + 1], `"${q.q}" with answer ${q.a}:`); checked++;
+    } });
+    ok(checked > 1000, 'too few arithmetic questions checked: ' + checked);
+  });
+
+  test('levels get harder: level 5 numbers are bigger than level 1', () => {
+    ['k-add', 'g1-add', 'g1-sub', 'g2-add', 'k-count', 'g2-arrays'].forEach(id => {
+      const s = ALL.find(x => x.id === id), max = L => Math.max(...Array.from({ length: 300 }, () => gen(s, L).a));
+      ok(max(5) > max(1), `${id}: level 5 max ${max(5)} not above level 1 max ${max(1)}`);
+    });
+  });
+  test('two-digit addition: levels 1-2 never need carrying, level 3+ sometimes does', () => {
+    const s = ALL.find(x => x.id === 'g2-add'); let carry3 = 0;
+    for (let i = 0; i < 500; i++) { const q = gen(s, 2); ok(q.op.a % 10 + q.op.b % 10 < 10, 'carry at level 2: ' + q.q); }
+    for (let i = 0; i < 500; i++) { const q = gen(s, 3); if (q.op.a % 10 + q.op.b % 10 >= 10) carry3++; }
+    ok(carry3 > 50, 'level 3 should include carrying');
+  });
+  test('two-digit subtraction: levels 1-2 never need borrowing', () => {
+    const s = ALL.find(x => x.id === 'g2-sub');
+    for (let i = 0; i < 500; i++) { const q = gen(s, 2); ok(q.op.a % 10 >= q.op.b % 10, 'borrow at level 2: ' + q.q); }
+  });
+  test('mistake practice: "carry" and "borrow" focus always give that kind of question', () => {
+    const add = ALL.find(x => x.id === 'g2-add'), sub = ALL.find(x => x.id === 'g2-sub');
+    for (let i = 0; i < 300; i++) {
+      const a = gen(add, 1, 'carry'); ok(a.op.a % 10 + a.op.b % 10 >= 10, 'no carry in ' + a.q);
+      const b = gen(sub, 1, 'borrow'); ok(b.op.a % 10 < b.op.b % 10, 'no borrow in ' + b.q);
+    }
+  });
+
+  /* ---------- mistake detective ---------- */
+  const cases = [
+    ['forgot to carry', { a: 61, op: { k: 'add', a: 37, b: 24 } }, 51, 'carry'],
+    ['smaller from bigger', { a: 19, op: { k: 'sub', a: 52, b: 33 } }, 21, 'borrow'],
+    ['borrowed but kept the ten', { a: 19, op: { k: 'sub', a: 52, b: 33 } }, 29, 'borrow'],
+    ['subtracted instead of added', { a: 85, op: { k: 'add', a: 37, b: 48 } }, 11, 'op'],
+    ['added instead of subtracted', { a: 4, op: { k: 'sub', a: 9, b: 5 } }, 14, 'op'],
+    ['1 less instead of 1 more', { a: 8, op: { k: 'more', n: 7, dir: 'more' } }, 6, 'op'],
+    ['picked the smaller number', { a: 9, op: { k: 'bigger', a: 4, b: 9 } }, 4, 'compare'],
+    ['added only two of three', { a: 15, op: { k: 'three', a: 4, b: 5, c: 6 } }, 9, 'three'],
+    ['+10 changed the ones', { a: 47, op: { k: 'tens', n: 37, d: 10 } }, 38, 'tens'],
+    ['counted coins not cents', { a: 36, op: { k: 'coins', n: 5 } }, 5, 'coins'],
+    ['added rows and columns', { a: 12, op: { k: 'mul', a: 3, b: 4 } }, 7, 'op'],
+    ['gave the ones digit for tens', { a: 4, op: { k: 'place', n: 47, pl: 'tens' } }, 7, 'place'],
+    ['added digits instead of composing', { a: 347, op: { k: 'compose', h: 3, t: 4, o: 7 } }, 14, 'place'],
+    ['make 10: added both', { a: 3, op: { k: 'miss', a: 7, c: 10 } }, 17, 'op'],
+    ['skip counted by 1', { a: 25, op: { k: 'skip', s: 5, last: 20 } }, 21, 'skip'],
+    ['off by one', { a: 12, op: {} }, 13, 'off1'],
+    ['swapped digits', { a: 42, op: {} }, 24, 'swap'],
+    ['random wrong answer', { a: 42, op: {} }, 90, null]
+  ];
+  cases.forEach(([name, q, v, k]) => test(`detective: ${name}`, () => { const d = NS.diag(q, v); eq(d ? d.k : null, k); if (d) ok(NS.MISTAKE_NAMES[d.k], 'no label for ' + d.k); }));
+
+  const scases = [
+    ['forgot magic e', { a: 'cake', op: { k: 'word', cat: 'silente' } }, 'cak', 'silente'],
+    ['missing h in sh', { a: 'ship', op: { k: 'word' } }, 'sip', 'digraph'],
+    ['dropped a blend letter', { a: 'frog', op: { k: 'word' } }, 'fog', 'blend'],
+    ['letters mixed up', { a: 'rain', op: { k: 'word' } }, 'rian', 'order'],
+    ['vowel team missing', { a: 'boat', op: { k: 'word' } }, 'bot', 'team'],
+    ['wrong short vowel', { a: 'cat', op: { k: 'word' } }, 'cot', 'vowel'],
+    ['b/d reversal', { a: 'bed', op: { k: 'word' } }, 'ded', 'reversal'],
+    ['bossy r', { a: 'bird', op: { k: 'word' } }, 'burd', 'rctrl'],
+    ['no apostrophe', { a: "don't", op: { k: 'contraction', full: 'do not' } }, 'dont', 'apostrophe'],
+    ['apostrophe in the wrong place', { a: "don't", op: { k: 'contraction', full: 'do not' } }, "do'nt", 'apostrophe'],
+    ['forgot to double', { a: 'hopping', op: { k: 'suffix', base: 'hop', suf: 'ing', rule: 'double' } }, 'hoping', 'suffix'],
+    ['forgot y to i', { a: 'babies', op: { k: 'suffix', base: 'baby', suf: 'es', rule: 'yies' } }, 'babyes', 'suffix'],
+    ['kept the silent e', { a: 'baking', op: { k: 'suffix', base: 'bake', suf: 'ing', rule: 'drope' } }, 'bakeing', 'suffix'],
+    ['sound-alike word', { a: 'their', op: { k: 'word', sight: true } }, 'there', 'homophone'],
+    ['tricky word', { a: 'said', op: { k: 'word', sight: true } }, 'sed', 'sight'],
+    ['c for k', { a: 'k', op: { k: 'letter', word: 'kid', pos: 'first' } }, 'c', 'ck'],
+    ['wrong middle vowel', { a: 'u', op: { k: 'letter', word: 'sun', pos: 'middle' } }, 'o', 'vowel'],
+    ['capitals and spaces are fine', { a: 'ship', op: { k: 'word' } }, ' Ship ', null]
+  ];
+  scases.forEach(([name, q, v, k]) => test(`spelling detective: ${name}`, () => { const d = NS.diagWord(q, v); eq(d ? d.k : null, k); if (d) ok(NS.MISTAKE_NAMES[d.k], 'no label for ' + d.k); }));
+
+  /* ---------- story problems ---------- */
+  test('every story template fills cleanly for every interest and level', () => {
+    const banks = new Set(ALL.filter(s => s.gen === 'story').map(s => s.p.bank));
+    NS.WORD.templates.forEach((t, ti) => {
+      ok(banks.has(t.bank), `template ${ti} uses bank "${t.bank}" that no skill uses`);
+      Object.keys(NS.WORD.interests).forEach(int => { for (let L = 1; L <= 5; L++) for (let i = 0; i < 40; i++) {
+        const q = NS.fillStory(t, L, Object.assign({}, profile, { interests: [int] }));
+        ok(!/\{|\}|undefined|NaN/.test(q.q), `template ${ti}: ${q.q}`);
+        ok(Number.isInteger(q.a) && q.a >= 0, `template ${ti}: answer ${q.a}`);
+        ok(/\b1 [a-z]+s\b/.test(q.q) === false || !/\{thing\}/.test(t.text), `template ${ti} produced "1 ...s": ${q.q}`);
+      } });
+    });
+  });
+  test('story problems use the child\'s name, friends and interests', () => {
+    const s = ALL.find(x => x.id === 'g1-story'); let name = 0, friend = 0, dino = 0;
+    for (let i = 0; i < 300; i++) { const q = gen(s, 3).q; if (q.includes('Maya')) name++; if (/Sam|Ava|Leo/.test(q)) friend++; if (/dinosaur|fossil|star|rocket|planet|space/.test(q)) dino++; }
+    ok(name > 100 && friend > 50 && dino > 50, `name ${name}, friend ${friend}, interests ${dino}`);
+  });
+  test('story problems work with an empty profile', () => {
+    NS.WORD.templates.forEach(t => { const q = NS.fillStory(t, 3, { name: '', friends: [], pet: '', interests: [] }); ok(!/undefined|\{/.test(q.q), q.q); });
+  });
+
+  /* ---------- mastery, coins, streaks, wilting ---------- */
+  const LG = NS.logic;
+  test('mastery: 0 to 100 takes 12 right answers in a row', () => { let s = 0, n = 0; while (s < 100) { s = LG.gain(s, true); n++; } eq(n, 12); });
+  test('mastery stays between 0 and 100', () => { eq(LG.loss(2), 0); eq(LG.gain(99, true), 100); eq(LG.gain(99, false), 100); });
+  test('mastery: second-try answers earn about half', () => ok(LG.gain(0, false) - 0 === 7));
+  test('levels follow mastery', () => { eq(LG.level(0), 1); eq(LG.level(19), 1); eq(LG.level(20), 2); eq(LG.level(85), 5); eq(LG.level(100), 5); });
+  test('coins: base, second try, double, 5-in-a-row bonus', () => { eq(LG.coins(1, true, 1, false), 7); eq(LG.coins(1, false, 0, false), 4); eq(LG.coins(1, true, 1, true), 14); eq(LG.coins(1, true, 5, false), 27); });
+
+  const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h).getTime();
+  const fresh = () => NS.store.fresh();
+  test('streak: days in a row count up, a missed day starts again at 1', () => {
+    const S = fresh();
+    LG.markPractice(S, at(2026, 1, 1)); LG.markPractice(S, at(2026, 1, 1, 18)); eq(S.streak.days, 1);
+    LG.markPractice(S, at(2026, 1, 2)); eq(S.streak.days, 2);
+    LG.markPractice(S, at(2026, 1, 3)); eq(S.streak.days, 3);
+    eq(LG.streakShown(S, at(2026, 1, 4)), 3, 'still shown the next day');
+    eq(LG.streakShown(S, at(2026, 1, 6)), 0, 'gone after a missed day');
+    LG.markPractice(S, at(2026, 1, 6)); eq(S.streak.days, 1);
+  });
+  test('streak works across month and year ends', () => { const S = fresh(); LG.markPractice(S, at(2026, 12, 31)); LG.markPractice(S, at(2027, 1, 1)); eq(S.streak.days, 2); });
+  test('daily goal: fires once, resets the next day', () => {
+    const S = fresh(); S.settings.goal = 3; const hits = [];
+    for (let i = 0; i < 5; i++) hits.push(LG.markPractice(S, at(2026, 2, 1)));
+    eq(hits.join(','), 'false,false,true,false,false'); eq(S.today.n, 5);
+    LG.markPractice(S, at(2026, 2, 2)); eq(S.today.n, 1); eq(S.today.goalHit, false);
+  });
+  test('wilting: only mastered skills wilt, after N days and 2N days', () => {
+    const now = at(2026, 3, 20), r = d => ({ s: 100, t: now - d * NS.DAY });
+    eq(LG.wilt(r(2), now, 7), 0); eq(LG.wilt(r(7), now, 7), 1); eq(LG.wilt(r(14), now, 7), 2);
+    eq(LG.wilt({ s: 90, t: now - 30 * NS.DAY }, now, 7), 0); eq(LG.wilt(undefined, now, 7), 0);
+  });
+
+  /* ---------- worksheets ---------- */
+  const WS = NS.sheets;
+  const items = [{ id: 'k-make10', L: 2, n: 6 }, { id: 'g1-story', L: 3, n: 8 }, { id: 'g2-money', L: 5, n: 10 }];
+  test('worksheet code: encode then decode gives the same skills', () => {
+    const code = WS.encode({ seed: 123456789, items }), d = WS.decode(code);
+    eq(d.seed, 123456789); eq(JSON.stringify(d.items), JSON.stringify(items));
+    eq(WS.decode(' ' + code.toLowerCase().replace('-', ' - ') + ' ').code, code, 'typed loosely');
+  });
+  test('worksheet code: mistyped codes are rejected kindly', () => {
+    ['', 'HELLO', '123456-ZZ9Z', '123456-0A6', '123456-0A0A', '123456-0A91'].forEach(c => {
+      let msg = ''; try { WS.decode(c); } catch (e) { msg = e.message; } ok(/does not look right/.test(msg), `"${c}" was accepted`);
+    });
+  });
+  test('worksheet: same code gives the same answers on any device (different profiles)', () => {
+    const code = WS.encode({ seed: 987654, items });
+    const a = WS.questions(code, profile), b = WS.questions(code, { name: 'Zed', friends: ['Ann'], pet: 'Rex', interests: ['cars'] });
+    const ans = secs => secs.map(x => x.qs.map(q => q.a).join(',')).join('|');
+    eq(ans(a), ans(b)); eq(ans(a), ans(WS.questions(code, profile)), 'repeatable');
+    eq(a.map(x => x.qs.length).join(','), '6,8,10');
+  });
+  test('worksheet: different codes give different questions', () => {
+    const q = seed => WS.questions(WS.encode({ seed, items: [{ id: 'g2-add', L: 3, n: 10 }] }), profile)[0].qs.map(x => x.q).join();
+    ok(q(1) !== q(2));
+  });
+  test('worksheet: no repeated questions within a skill', () => {
+    [['g1-add', 3], ['g2-add', 4], ['g2-sub', 2], ['g1-three', 3]].forEach(([id, L]) => {
+      for (let seed = 1; seed < 40; seed++) {
+        const qs = WS.questions(WS.encode({ seed, items: [{ id, L, n: 10 }] }), profile)[0].qs.map(x => x.q);
+        eq(new Set(qs).size, qs.length, `${id} seed ${seed}: ${qs}`);
+      }
+    });
+  });
+  test('worksheet: making a sheet leaves normal practice random', () => {
+    WS.questions(WS.encode({ seed: 5, items }), profile); eq(NS.rand, Math.random);
+  });
+  test('worksheet: every skill at every level prints cleanly', () => {
+    ALL.forEach(s => { for (let L = 1; L <= 5; L++) {
+      const sheet = { code: WS.encode({ seed: L * 77, items: [{ id: s.id, L, n: 12 }] }), day: '2026-12-05', key: true };
+      const h = WS.html(sheet, WS.questions(sheet.code, profile), profile);
+      ok(!/undefined|NaN/.test(h), `${s.id} L${L}`); ok(h.includes(sheet.code), 'code printed'); ok(h.includes('Answer key'), 'key page');
+      ok(h.includes('class="ws-n">12<'), 'all 12 numbered');
+    } });
+  });
+  test('worksheet: sheet shows the child name and a friendly date', () => {
+    const sheet = { code: WS.encode({ seed: 3, items }), day: '2026-12-05' }, h = WS.html(sheet, WS.questions(sheet.code, profile), profile);
+    ok(h.includes("Maya's Math Sprouts"), 'name'); ok(h.includes('Saturday, December 5'), 'date: ' + WS.dayLabel('2026-12-05')); ok(!h.includes('Answer key'), 'no key unless asked');
+  });
+  test('worksheet: spelling sheet has a read-aloud page and marks written words', () => {
+    const sheet = { code: WS.encode({ seed: 42, items: [{ id: 'sp-1-digraph', L: 3, n: 6 }, { id: 'sp-k-sight', L: 1, n: 4 }] }), day: '2026-12-05' };
+    const secs = WS.questions(sheet.code, profile), h = WS.html(sheet, secs, profile);
+    ok(h.includes('Read these aloud'), 'read-aloud page'); ok(!h.includes('Answer key'), 'no key unless asked');
+    secs[0].qs.forEach(q => ok(h.includes(NS.esc(q.say)), 'read-aloud text for ' + q.a));
+    ok(h.includes('Circle the right spelling'), 'paper instruction for choices');
+    const answers = secs.flatMap(sec => sec.qs.map((q, i) => (i === 0 ? q.a.toUpperCase() : i === 1 ? 'zzz' : q.a)));
+    const g = WS.grade(secs, answers); eq(g.right, 8); eq(g.total, 10);
+  });
+  test('worksheet marking: right, wrong, blank and messy answers', () => {
+    const secs = [{ qs: [{ q: '2 + 3 = ?', a: 5 }, { q: '9 − 4 = ?', a: 5 }, { q: '4 + 4 = ?', a: 8 }, { q: '1 + 1 = ?', a: 2 }, { q: '7 + 0 = ?', a: 7 }] }];
+    const g = WS.grade(secs, ['5', ' 4 ', '', '2.0', '07']);
+    eq(g.right, 2); eq(g.answered, 4); eq(g.total, 5);
+    eq(g.rows.map(r => r.blank ? 'b' : r.ok ? 'y' : 'n').join(''), 'ynbny');
+  });
+  test('worksheet credit: counts on the sheet\'s day when that keeps the streak in order', () => {
+    const S = fresh(), now = at(2026, 12, 5, 9);
+    S.streak.last = '2026-12-03'; S.today.date = '2026-12-03';
+    eq(WS.creditTime(S, '2026-12-04', now), at(2026, 12, 4, 12), 'yesterday sheet -> yesterday');
+    S.streak.last = '2026-12-05'; S.today.date = '2026-12-05';
+    eq(WS.creditTime(S, '2026-12-04', now), now, 'already practised today -> today');
+    eq(WS.creditTime(S, '2026-12-09', now), now, 'future date -> today');
+    eq(WS.creditTime(S, 'nonsense', now), now);
+  });
+
+  /* ---------- journey ---------- */
+  const JR = NS.journey;
+  test('journey: stars from points (50% pass, 70% two stars, 90% three stars)', () => {
+    eq(JR.stars(5, 12), 0); eq(JR.stars(6, 12), 1); eq(JR.stars(9, 12), 2); eq(JR.stars(11, 12), 3); eq(JR.stars(12, 12), 3);
+  });
+  test('journey: stages unlock one at a time and best stars are kept', () => {
+    const r = {}; eq(JR.current(r), 0); ok(JR.unlocked(r, 0)); ok(!JR.unlocked(r, 1), 'stage 2 locked at start');
+    let res = JR.finish(r, 0, 5, 12); eq(res.passed, false); eq(JR.current(r), 0, 'failing keeps you on stage 1');
+    res = JR.finish(r, 0, 12, 12); eq(res.stars, 3); eq(res.newStars, 3); eq(res.firstPass, true); ok(JR.unlocked(r, 1));
+    res = JR.finish(r, 0, 6, 12); eq(res.newStars, 0); eq(r.st[0], 3, 'replaying worse keeps best stars');
+    eq(r.s, Math.round(100 / JR.total()));
+  });
+  test('journey: finishing every stage completes the skill once', () => {
+    const r = {}; let last;
+    for (let i = 0; i < JR.total(); i++) last = JR.finish(r, i, 8, 12);
+    eq(last.allDone, true); eq(r.s, 100); eq(JR.current(r), JR.total());
+    eq(JR.finish(r, 0, 12, 12).allDone, false, 'not again on a replay');
+    eq(JR.levelFor(r), JR.stages()[JR.total() - 1].level);
+  });
+  test('journey: old mastery scores become passed stages', () => {
+    const up = s => JR.done(JR.upgradeLayout(JR.migrate({ s }), 1));
+    eq(up(100), 5); eq(up(64), 3); eq(up(0), 0);
+    const r = { st: [3, 1] }; JR.migrate(r); eq(r.st.join(), '3,1', 'already migrated stays');
+  });
+  test('journey: restart puts every skill back at Stage 1 and keeps the rest', () => {
+    const S = fresh(); S.coins = 500; S.avatar.hat = 'crown'; S.owned.crown = 1; S.stars = 9;
+    S.sk.a = { st: [3, 2, 1], s: 60, n: 30, c: 25, t: 5 }; S.sk.b = { st: [3, 3, 3, 3, 3], s: 100, n: 50, c: 48, t: 5 };
+    JR.restartAll(S);
+    eq(JR.current(S.sk.a), 0); eq(JR.current(S.sk.b), 0); eq(S.sk.b.s, 0); eq(S.stars, 0);
+    eq(S.coins, 500); eq(S.avatar.hat, 'crown'); eq(S.owned.crown, 1); eq(S.sk.a.n, 30, 'question history kept for the report');
+  });
+  test('journey: 20 stages, getting harder step by step', () => {
+    eq(JR.total(), 20); let prev = 1;
+    JR.stages().forEach(s => { ok(s.level >= prev && s.level <= prev + 1, 'levels climb gently at ' + s.name); prev = s.level; });
+    eq(new Set(JR.stages().map(s => s.name)).size, 20, 'unique names');
+  });
+  test('journey: only one new stage per skill per day', () => {
+    const r = {}, d1 = '2026-12-05', d2 = '2026-12-06';
+    ok(JR.unlocked(r, 0, d1)); JR.finish(r, 0, 12, 12, d1);
+    eq(JR.current(r), 1); ok(JR.waiting(r, d1), 'waits after passing'); ok(!JR.unlocked(r, 1, d1), 'stage 2 not today');
+    ok(JR.unlocked(r, 0, d1), 'replaying stage 1 today is fine');
+    JR.finish(r, 0, 6, 12, d1); ok(JR.waiting(r, d1), 'replay does not change the wait');
+    ok(JR.unlocked(r, 1, d2), 'stage 2 opens the next day');
+    const r2 = {}; JR.finish(r2, 0, 4, 12, d1); ok(!JR.waiting(r2, d1), 'failing does not use up the day'); ok(JR.unlocked(r2, 0, d1));
+  });
+  test('journey: saves from the 5-stage layout keep their place', () => {
+    const r = JR.upgradeLayout({ st: [3, 2, 1] }, 1);
+    eq(JR.done(r), 3, 'one-for-one, never more'); eq(r.st.join(), '3,2,1');
+    eq(JR.done(JR.upgradeLayout({ st: [3, 3, 3, 3, 3] }, 1)), 5, 'finishing the old path is not 20 stages');
+    const keep = { st: [1, 1] }; JR.upgradeLayout(keep, 2); eq(keep.st.join(), '1,1', 'new layout untouched');
+  });
+  test('journey: restart also clears the one-per-day wait', () => {
+    const S = fresh(); S.sk.a = {}; JR.finish(S.sk.a, 0, 12, 12, '2026-12-05'); JR.restartAll(S); ok(!JR.waiting(S.sk.a, '2026-12-05'));
+  });
+  test('worksheet: stage sheets carry the stage in the code, old codes still work', () => {
+    const items = [{ id: 'g1-add', stage: 4, L: 2, n: 8 }, { id: 'sp-1-team', stage: 19, L: 5, n: 12 }];
+    const code = WS.encode({ seed: 777, items }), d = WS.decode(code);
+    ok(/-S/.test(code)); items.forEach((it, i) => ['id', 'stage', 'L', 'n'].forEach(k => eq(d.items[i][k], it[k], k)));
+    const secs = WS.questions(code, profile); eq(secs[0].stage, 4); eq(secs[1].qs.length, 12);
+    eq(new Set(secs[1].qs.map(q => q.v.word)).size, 12, 'no repeated words on a stage sheet');
+    const h = WS.html({ code, day: '2026-12-05' }, secs, profile); ok(h.includes('Stage 5: Stem'), 'stage name printed'); ok(h.includes('Stage 20: Forest'));
+    eq(WS.decode('0K3F9A-0A38').items[0].stage, undefined, 'old code still decodes');
+  });
+  test('worksheet: every skill can print every stage', () => {
+    ALL.forEach(s => JR.stages().forEach((sg, i) => {
+      const code = WS.encode({ seed: i * 31 + 7, items: [{ id: s.id, stage: i, L: sg.level, n: sg.questions }] });
+      const secs = WS.questions(code, profile); eq(secs[0].qs.length, sg.questions);
+      ok(!/undefined|NaN/.test(WS.html({ code, day: '2026-12-05' }, secs, profile)), `${s.id} stage ${i + 1}`);
+    }));
+  });
+  test('journey: stage data is valid', () => JR.stages().forEach((s, i) => { ok(s.name && s.level >= 1 && s.level <= 5 && s.questions >= 4 && s.questions <= 20, 'stage ' + i); }));
+  test('journey: releasing a new stage later keeps old progress and re-opens the path', () => {
+    const r = {}; for (let i = 0; i < JR.total(); i++) JR.finish(r, i, 12, 12);
+    NS.JOURNEY.stages.push({ name: 'Test', level: 5, questions: 10 });
+    try { eq(JR.current(r), JR.total() - 1, 'new stage is next'); ok(JR.percent(r) < 100); eq(JR.starsOf(r).length, JR.total() - 1); }
+    finally { NS.JOURNEY.stages.pop(); }
+  });
+
+  /* ---------- no repeated questions ---------- */
+  ALL.filter(s => s.subj === 'spelling').forEach(s => test(`${s.id}: a stage never repeats a word`, () => {
+    JR.stages().forEach(stg => {
+      for (let run = 0; run < 25; run++) {
+        const recent = [], words = [];
+        for (let i = 0; i < stg.questions; i++) { const q = NS.pickFresh(() => gen(s, stg.level), recent); NS.remember(recent, q); words.push(q.v.word); }
+        eq(new Set(words).size, words.length, `L${stg.level}: ${words}`);
+      }
+    });
+  }));
+  ['sp-k-cvc', 'sp-k-sight', 'sp-1-sight', 'sp-2-sight'].forEach(id => test(`${id}: every word is used once before any word repeats`, () => {
+    const s = ALL.find(x => x.id === id), list = NS.SPELL[s.p.list];
+    for (let L = 1; L <= 5; L++) for (let round = 0; round < 3; round++) {
+      const recent = [], words = [];
+      for (let i = 0; i < list.length * 2; i++) {
+        const q = NS.GEN[s.gen](L, null, s.p, { profile, recent }); NS.remember(recent, q); words.push(q.v.word);
+      }
+      eq(new Set(words.slice(0, list.length)).size, list.length, `L${L}: first ${list.length} questions must be all different`);
+      ok(words.slice(0, Math.floor(list.length / 2)).includes(words[list.length]), 'then it starts again with words asked longest ago');
+      eq(new Set(words.slice(list.length, list.length + Math.floor(list.length / 2))).size, Math.floor(list.length / 2), 'and still no quick repeats');
+    }
+  }));
+  test('no repeats: math stages avoid recent questions too', () => {
+    const s = ALL.find(x => x.id === 'g1-add'), recent = [], seen = [];
+    for (let i = 0; i < 10; i++) { const q = NS.pickFresh(() => gen(s, 3), recent); NS.remember(recent, q); seen.push(q.q); }
+    eq(new Set(seen).size, 10, seen.join(' '));
+  });
+  test('no repeats: when everything was asked, the oldest comes back first', () => {
+    let n = 0; const make = () => ({ q: 'q' + (n++ % 3) }), recent = ['q0|""', 'q1|""', 'q2|""'];
+    eq(NS.pickFresh(make, recent).q, 'q0');
+  });
+
+  /* ---------- avatar & shop ---------- */
+  test('shop: items are valid and every avatar item has a drawing', () => {
+    const ids = new Set();
+    NS.SHOP_ITEMS.forEach(x => {
+      ok(!ids.has(x.id), 'duplicate ' + x.id); ids.add(x.id);
+      ok(['perk', 'avatar', 'garden'].includes(x.cat) && x.name && x.desc && x.price > 0, 'bad item ' + x.id);
+      if (x.cat === 'avatar') { ok(['hat', 'glasses', 'outfit', 'extra'].includes(x.slot), 'slot ' + x.id); ok(NS.avatar.has(x.id), 'no drawing for ' + x.id); }
+    });
+  });
+  test('avatar: every look, item and mood draws without errors', () => {
+    const B = NS.AVATAR_BASICS, items = NS.SHOP_ITEMS.filter(x => x.cat === 'avatar');
+    ['happy', 'yay', 'sad', 'cheer'].forEach(m => B.hair.forEach(h => items.forEach(it => {
+      const look = { skin: B.skin[2], hair: h, hairColor: B.hairColor[1], shirt: B.shirt[3], [it.slot]: it.id };
+      [{}, { crop: 'head' }].forEach(o => { const svg = NS.avatar.svg(look, m, o); ok(svg.startsWith('<svg') && !/undefined|NaN/.test(svg), `${m} ${h} ${it.id}`); });
+    })));
+    ok(!/undefined|NaN/.test(NS.avatar.svg(undefined, 'unknown-mood')), 'defaults');
+  });
+  test('saving: avatar and recent questions survive a reload', () => {
+    const S = fresh(); S.avatar.hat = 'crown'; S.recent['g1-add'] = ['x'];
+    const back = NS.store.merge(fresh(), JSON.parse(JSON.stringify(S)));
+    eq(back.avatar.hat, 'crown'); eq(back.recent['g1-add'][0], 'x');
+  });
+
+  /* ---------- saving ---------- */
+  test('backup: export then restore gives the same progress', () => {
+    const S = fresh(); S.profile.name = 'Maya'; S.coins = 321; S.sk['g1-add'] = { s: 64, n: 10, c: 8, t: 5 }; S.mist.carry = 3;
+    const back = NS.store.importJSON(NS.store.exportJSON(S));
+    eq(JSON.stringify(back), JSON.stringify(S));
+  });
+  test('backup: a wrong file is rejected with a clear message', () => {
+    let msg = ''; try { NS.store.importJSON('{"hello":1}'); } catch (e) { msg = e.message; } ok(/not a Sprouts backup/.test(msg), msg);
+    try { NS.store.importJSON('not json'); msg = ''; } catch (e) { msg = e.message; } ok(/could not be read/.test(msg), msg);
+  });
+  test('old or partial saves are filled in with defaults', () => {
+    const S = NS.store.merge(fresh(), { coins: 50, profile: { name: 'Leo' }, settings: { goal: 'oops' } });
+    eq(S.coins, 50); eq(S.profile.name, 'Leo'); eq(S.profile.pet, 'Biscuit'); eq(S.settings.goal, 20, 'bad type ignored'); eq(S.settings.wiltDays, 7);
+  });
+})();

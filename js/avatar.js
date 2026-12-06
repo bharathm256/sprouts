@@ -1,0 +1,88 @@
+/*
+  KID AVATAR – drawn in SVG so it scales and works offline.
+  NS.avatar.svg(look, mood, { size, crop })
+    look  { skin, hair, hairColor, shirt, hat, glasses, outfit, extra }
+    mood  'happy' | 'yay' (arms up, big smile) | 'sad' (droopy) | 'cheer' (thumbs-up, "you can do it")
+    crop  'head' for the small face in the top bar
+  To add a new item: add it to data/shop.js and add its drawing to ITEMS below.
+*/
+(function () {
+  const DEFAULT = { skin: '#f2c7a5', hair: 'short', hairColor: '#2b1a10', shirt: '#3fa9f5', hat: '', glasses: '', outfit: '', extra: '' };
+  const INK = '#2b2b3a';
+
+  const HAIR_BACK = {
+    long: c => `<path d="M31 48Q29 18 60 17Q91 18 89 48L92 92Q80 88 76 74L44 74Q40 88 28 92Z" fill="${c}"/>`
+  };
+  const HAIR_FRONT = {
+    short: c => `<path d="M33 48Q33 19 60 18Q87 19 87 48Q82 33 66 31Q60 38 50 33Q40 35 33 48Z" fill="${c}"/>`,
+    long: c => `<path d="M33 50Q33 19 60 18Q87 19 87 50Q84 34 72 30Q60 36 46 31Q37 36 33 50Z" fill="${c}"/>`,
+    curly: c => [[38, 34], [46, 25], [56, 21], [66, 21], [75, 25], [82, 34], [34, 44], [86, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${c}"/>`).join(''),
+    buns: c => `<circle cx="35" cy="25" r="10" fill="${c}"/><circle cx="85" cy="25" r="10" fill="${c}"/><path d="M33 48Q33 19 60 18Q87 19 87 48Q80 30 60 29Q40 30 33 48Z" fill="${c}"/>`,
+    none: () => ''
+  };
+  // hand positions per pose: [leftHand, rightHand]
+  const POSE = {
+    happy: [[30, 106], [90, 106]], sad: [[34, 110], [86, 110]],
+    yay: [[24, 58], [96, 58]], cheer: [[30, 106], [97, 62]]
+  };
+  const ITEMS = {
+    // hats (drawn over the head; top of head is about y=20)
+    party: () => `<path d="M48 24L60 -6L72 24Z" fill="#8f6bff"/><path d="M52 15L68 15M55 7L65 7" stroke="#ffc21a" stroke-width="3"/><circle cx="60" cy="-6" r="5" fill="#ff5f3d"/>`,
+    cap: () => `<path d="M33 34Q34 12 60 11Q86 12 87 34Z" fill="#ff5f3d"/><path d="M80 32Q98 31 104 37Q92 40 80 37Z" fill="#c62828"/><circle cx="60" cy="12" r="3" fill="#c62828"/>`,
+    hat: () => `<ellipse cx="60" cy="27" rx="38" ry="8" fill="#d79b4a"/><path d="M40 27Q40 4 60 4Q80 4 80 27Z" fill="#e9b25f"/><rect x="40" y="18" width="40" height="6" fill="#ff5f3d"/>`,
+    crown: () => `<path d="M38 28L38 8L48 18L60 2L72 18L82 8L82 28Z" fill="#ffc21a" stroke="#c98d00" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="20" r="3.5" fill="#ff5f3d"/><circle cx="47" cy="23" r="2.5" fill="#3fa9f5"/><circle cx="73" cy="23" r="2.5" fill="#23a85f"/>`,
+    // glasses (eyes at y=50)
+    round: () => `<g fill="none" stroke="${INK}" stroke-width="2.6"><circle cx="50" cy="50" r="8"/><circle cx="70" cy="50" r="8"/><path d="M58 50h4M42 48l-8-2M78 48l8-2"/></g>`,
+    shades: () => `<path d="M39 44h18v7q0 6-9 6t-9-6zM63 44h18v7q0 6-9 6t-9-6z" fill="${INK}"/><path d="M57 46h6" stroke="${INK}" stroke-width="3"/><path d="M42 47l4 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+    // outfit (behind the body)
+    cape: () => `<path d="M40 80Q60 74 80 80L96 140Q60 150 24 140Z" fill="#c62828"/><path d="M40 80Q60 74 80 80L78 86Q60 81 42 86Z" fill="#a31515"/>`,
+    // things to hold (drawn at the right hand)
+    balloon: (x, y) => `<path d="M${x} ${y}Q${x + 6} ${y - 30} ${x + 4} ${y - 52}" stroke="${INK}" stroke-width="1.5" fill="none"/><ellipse cx="${x + 4}" cy="${y - 66}" rx="13" ry="16" fill="#ff5f3d"/><ellipse cx="${x - 1}" cy="${y - 72}" rx="3" ry="5" fill="#fff" opacity=".5"/>`,
+    wand: (x, y) => `<path d="M${x} ${y}L${x + 10} ${y - 26}" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><path d="M${x + 11} ${y - 39}l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffc21a" stroke="#c98d00" stroke-width="1"/>`
+  };
+
+  function face(mood) {
+    const eyes = mood === 'yay'
+      ? `<path d="M45 51q5-6 10 0M65 51q5-6 10 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+      : `<circle cx="50" cy="${mood === 'sad' ? 52 : 50}" r="3.4" fill="${INK}"/><circle cx="70" cy="${mood === 'sad' ? 52 : 50}" r="3.4" fill="${INK}"/><circle cx="51.2" cy="${mood === 'sad' ? 50.8 : 48.8}" r="1.1" fill="#fff"/><circle cx="71.2" cy="${mood === 'sad' ? 50.8 : 48.8}" r="1.1" fill="#fff"/>`;
+    const brows = mood === 'sad' ? `<path d="M44 44l9-4M76 44l-9-4" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>` : '';
+    const mouth = mood === 'yay' ? `<path d="M49 60Q60 74 71 60Z" fill="#c0392b"/><path d="M53 66q7 4 14 0" fill="#ff8fb3"/>`
+      : mood === 'sad' ? `<path d="M52 66Q60 60 68 66" stroke="${INK}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`
+      : `<path d="M50 61Q60 70 70 61" stroke="${INK}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+    const tear = mood === 'sad' ? '<path d="M45 57q-2 4 0 6t3-3q-1-2-3-3z" fill="#7cc6ff"/>' : '';
+    return `${brows}${eyes}<circle cx="43" cy="59" r="4.5" fill="#ff8fb3" opacity=".45"/><circle cx="77" cy="59" r="4.5" fill="#ff8fb3" opacity=".45"/>${mouth}${tear}`;
+  }
+
+  function svg(lookIn, mood = 'happy', opt = {}) {
+    const L = Object.assign({}, DEFAULT, lookIn || {}), m = POSE[mood] ? mood : 'happy';
+    const [lh, rh] = POSE[m], sk = L.skin, hc = L.hairColor;
+    const item = id => (id && ITEMS[id] ? ITEMS[id](rh[0], rh[1]) : '');
+    const arm = (sx, [x, y]) => `<path d="M${sx} 84Q${(sx + x) / 2 + (x < 60 ? -4 : 4)} ${(84 + y) / 2} ${x} ${y}" stroke="${L.shirt}" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="6" fill="${sk}"/>`;
+    const thumb = m === 'cheer' ? `<rect x="${rh[0] - 2}" y="${rh[1] - 13}" width="5" height="10" rx="2.5" fill="${sk}"/>` : '';
+    const tilt = m === 'sad' ? 'rotate(-7 60 76)' : m === 'yay' ? 'rotate(4 60 76)' : '';
+    const body = `
+      ${L.outfit ? item(L.outfit) : ''}
+      <rect x="45" y="110" width="12" height="26" rx="5" fill="#2f4f7f"/><rect x="63" y="110" width="12" height="26" rx="5" fill="#2f4f7f"/>
+      <ellipse cx="50" cy="138" rx="10" ry="5" fill="${INK}"/><ellipse cx="70" cy="138" rx="10" ry="5" fill="${INK}"/>
+      <rect x="38" y="76" width="44" height="40" rx="15" fill="${L.shirt}"/>
+      <path d="M52 77q8 7 16 0" stroke="rgba(0,0,0,.15)" stroke-width="3" fill="none"/>
+      ${arm(42, lh)}${arm(78, rh)}${thumb}
+      ${L.extra ? item(L.extra) : ''}
+      <g transform="${tilt}">
+        ${HAIR_BACK[L.hair] ? HAIR_BACK[L.hair](hc) : ''}
+        <rect x="54" y="66" width="12" height="12" fill="${sk}"/>
+        <circle cx="60" cy="48" r="27" fill="${sk}"/>
+        <circle cx="33" cy="50" r="5" fill="${sk}"/><circle cx="87" cy="50" r="5" fill="${sk}"/>
+        ${(HAIR_FRONT[L.hair] || HAIR_FRONT.short)(hc)}
+        ${face(m)}
+        ${L.glasses ? item(L.glasses) : ''}
+        ${L.hat ? item(L.hat) : ''}
+      </g>`;
+    const vb = opt.crop === 'head' ? '18 -8 84 84' : '0 -24 120 170';
+    const size = opt.size || (opt.crop === 'head' ? 40 : 120);
+    const h = opt.crop === 'head' ? size : Math.round(size * 170 / 120);
+    return `<svg class="av" width="${size}" height="${h}" viewBox="${vb}" role="img" aria-label="Avatar">${body}</svg>`;
+  }
+
+  NS.avatar = { DEFAULT, ITEMS, svg, has: id => !!ITEMS[id] };
+})();

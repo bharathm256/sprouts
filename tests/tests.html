@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprouts – tests</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:20px;background:#fff;color:#15304a}
+h1{margin:0 0 4px}
+.sum{font-size:20px;font-weight:700;margin:8px 0 16px}
+.pass{color:#1a7f45}.fail{color:#c62828}
+li{margin:2px 0}
+li.fail{font-weight:700}
+small{display:block;font-weight:400}
+</style>
+</head>
+<body>
+<h1>Sprouts tests</h1>
+<div class="sum" id="sum">Running…</div>
+<ul id="list"></ul>
+<script src="../js/core.js"></script>
+<script src="../data/curriculum.js"></script>
+<script src="../data/word-problems.js"></script>
+<script src="../data/spelling.js"></script>
+<script src="../js/generators.js"></script>
+<script src="../js/spelling.js"></script>
+<script src="../js/subjects.js"></script>
+<script src="../data/journey.js"></script>
+<script src="../data/shop.js"></script>
+<script src="../js/journey.js"></script>
+<script src="../js/avatar.js"></script>
+<script src="../js/detective.js"></script>
+<script src="../js/visuals.js"></script>
+<script src="../js/logic.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/worksheets.js"></script>
+<script src="tests.js"></script>
+<script>
+  const r = NS.testResults, bad = r.filter(x => !x.ok);
+  const sum = document.getElementById('sum');
+  sum.textContent = bad.length ? `${bad.length} of ${r.length} tests FAILED` : `All ${r.length} tests passed`;
+  sum.className = 'sum ' + (bad.length ? 'fail' : 'pass');
+  document.getElementById('list').innerHTML = [...bad, ...r.filter(x => x.ok)].map(x =>
+    `<li class="${x.ok ? 'pass' : 'fail'}">${x.ok ? '✓' : '✗'} ${x.name.replace(/</g, '&lt;')}${x.err ? `<small>${x.err.replace(/</g, '&lt;')}</small>` : ''}</li>`).join('');
+</script>
+</body>
+</html>
