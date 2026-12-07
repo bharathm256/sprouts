@@ -5,7 +5,7 @@ Read this first. `README.md` has the parent-facing instructions (testing checkli
 ## What this is
 An offline web app (PWA) that a parent built with Claude for **their own child** to practise **Math and Spelling,
 grades K–2**, on an **Amazon Fire tablet** (Silk browser). No accounts, no server, no ads, no tracking. All
-progress lives in the device's `localStorage`. Formerly named "Number Sprouts", renamed **Sprouts**.
+progress lives in the device's `localStorage` (plus an optional copy in the parent's own Google Drive). Formerly named "Number Sprouts", renamed **Sprouts**.
 
 - **Live:** https://bharathm256.github.io/sprouts/ (GitHub Pages, `main` branch, repo root)
 - **Repo:** https://github.com/bharathm256/sprouts (public; the owner agreed. No personal data in the code)
@@ -34,6 +34,7 @@ Everything hangs off one global `NS`. Scripts load in this order (`index.html`, 
 | `js/logic.js` | coins, streak, daily goal, wilting (pure, tested) |
 | `js/store.js` | save/load/backup. **`merge()` only keeps keys present in `fresh()`** → new saved fields MUST be added to `fresh()` |
 | `js/worksheets.js` | printable sheets; seeded by a **sheet code** so any device regenerates identical questions; stage sheets (`-S` codes) |
+| `js/drive.js` | optional Google Drive sync: redirect sign-in (popups hang in Silk), `decide()` rules, hidden `appDataFolder` file |
 | `js/fx.js` | Web Audio sounds, confetti/poppers, `say()` text-to-speech (en-US) |
 | `js/app.js` | all screens: welcome, learn, journey map, practice (+buddy avatar), stage result, avatar, garden, shop, parent corner (settings/report, worksheets, backup, restart journeys) |
 | `css/app.css` | styles incl. print CSS for worksheets |
@@ -50,9 +51,11 @@ Key product rules (decided with the user):
   (paper = 2 points per right answer), respecting one-new-stage-per-day. Old (non-stage) codes still work as practice.
 - **Avatar** reacts on every question (jump on right; sad then "You can do it!" on wrong). Shop items are worn by the avatar.
 - **Backup** (Parent corner) contains everything (progress, avatar, items, coins, settings, PIN). Verified.
+- **Google Drive sync:** on demand only (the user's choice) – never sync automatically. If this device and Drive both
+  changed, the parent picks which to keep. Sync state is per device (`sprouts-drive` in localStorage), not in the save.
 
 ## Conventions / gotchas
-- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v10`) or tablets keep the cached copy.
+- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v12`) or tablets keep the cached copy.
 - **Don't use CSS `light-dark()`** – older Fire/Silk browsers don't support it (the app is light-theme only).
 - Saved data compatibility: never reorder/remove journey stages (progress is by position) – append, or bump
   `NS.JOURNEY.layout` and add a migration in `js/journey.js` (`upgradeLayout`). Never reuse shop item ids.
@@ -63,7 +66,7 @@ Key product rules (decided with the user):
 
 ## Testing
 - `./tests/run-tests.sh` – runs `tests/tests.js` with macOS's built-in JavaScript engine (`osascript -l JavaScript`).
-  **Mac only.** On other systems open `tests/tests.html` in a browser. Expect **All 150 tests passed**.
+  **Mac only.** On other systems open `tests/tests.html` in a browser. Expect **All 153 tests passed**.
 - Tests cover generators (thousands of questions per skill/level), detective cases, spelling lists, no-repeat rules,
   journeys (stars/unlock/daily rule/migrations/restart), avatar drawings, shop data, worksheets (codes, determinism,
   printing every stage), saving/backup. `js/app.js` (DOM) has no unit tests.
@@ -84,6 +87,8 @@ End commit messages with the attribution line the session's system reminder give
 Ask the user before pushing anything they haven't asked for.
 
 ## Open items / ideas (not started)
+- **Google Drive:** the Google Cloud app is in *Testing* mode (only listed test users can sign in). Publishing it needs a
+  privacy policy page. `drive-test2.html` is a throwaway sign-in test: delete it once sync works on the tablet.
 - **Tamil for age 5+** – parked by the user. Plan discussed: new subject; parent/grandparent **voice recordings** in the
   Parent corner (Fire tablets likely lack Tamil TTS); stages: listen & speak (picture words) → vowels (உயிர்) →
   consonants (மெய்) → உயிர்மெய் grid as a garden → words → sentences/ஆத்திசூடி; finger tracing; tracing worksheets;

@@ -18,6 +18,8 @@
   const save = () => NS.store.save(S);
   NS.fxSettings = () => S.settings;
   let pview = 'settings', wsOpen = null, gradeCode = null, gradeRes = null, J = null, SD = null;
+  const DRIVE = !DEMO && NS.drive.available();
+  let drv = {}, drvBusy = false;
   const JR = NS.journey, lvl = id => JR.levelFor(S.sk[id]), today = () => LG.dayKey(Date.now());
   // bring older saves up to date (journeys, avatar, recent questions)
   function fixup() {
@@ -90,6 +92,7 @@
         <div class="grades">${GRADES.map(g => `<button type="button" class="gr" data-wgrade="${g.id}" aria-pressed="${wGrade === g.id}">${g.id}</button>`).join('')}</div>
         <button class="buy big" type="submit">Let's grow!</button>
       </form>
+      ${DRIVE ? '<p class="soft">Already use Sprouts on another device?</p><button class="back" data-gsignin="welcome">Restore from Google Drive</button><p id="drive-note" role="status">' + driveNote() + '</p>' : ''}
       <p class="soft">Grown-ups: tap the lock at the top later to add a PIN, friends' names and interests for story problems.</p></div>`;
   }
 
@@ -336,8 +339,10 @@
           </tbody></table></div>
           <h3 style="margin-top:16px">Tricky spots</h3>${tricky(ms, mx)}
         </section>
+        <div class="pcol">
+        ${DRIVE ? `<section class="card" id="drive-card">${driveCard()}</section>` : ''}
         <section class="card"><h3>Backup & reset</h3>
-          <p class="soft">Progress lives only on this tablet. Download a backup now and then, especially before clearing browser data.</p>
+          <p class="soft">Progress is saved on this device. Download a backup now and then, especially before clearing browser data.</p>
           <div class="row"><button class="buy" data-export>Download backup</button><label class="back filelbl" for="p-import">Restore from backup</label><input id="p-import" type="file" accept=".json,application/json" hidden></div>
           <h3 style="margin-top:18px">Restart journeys</h3>
           <p class="soft">Puts every skill back to Stage 1 and clears journey stars. Keeps the name, avatar, coins, shop items, streak and settings.</p>
@@ -350,7 +355,59 @@
           <h3 style="margin-top:18px">Change PIN</h3>
           <form id="pin-change" class="form inline"><label for="pin-new">New 4-digit PIN</label><input id="pin-new" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"><button class="buy" type="submit">Change PIN</button></form>
         </section>
+        </div>
       </div>`;
+  }
+
+  /* ---------- Google Drive sync ---------- */
+  function driveNote() {
+    const bad = ['error', 'offline', 'signin'].includes(drv.kind);
+    return drv.msg ? `<span class="${bad ? 'err' : 'okmsg'}">${esc(drv.msg)}</span>` : '';
+  }
+  function driveCard() {
+    const m = NS.drive.meta(), h = '<h3>Google Drive sync</h3>';
+    if (!m.on) return `${h}<p class="soft">Optional. Keeps a copy of everything in the Parent corner backup (name, progress, avatar, settings and PIN) in your own Google Drive, so you can carry on from another device. Sprouts can't see your other files.</p>
+      ${driveNote()}<div class="row"><button class="buy" data-gsignin="parent">Connect Google Drive</button></div>`;
+    if (drv.kind === 'busy') return `${h}<p role="status">Syncing…</p>`;
+    if (drv.kind === 'ask') {
+      const box = (t, x, when, f, label) => `<p><b>${t}</b><br>${esc(x.name)} · ${x.stages} stages passed · ★ ${x.stars} · ${x.coins} coins · ${x.answered} questions answered${when ? `<br><span class="soft">Saved ${esc(new Date(when).toLocaleString())}</span>` : ''}</p><button class="buy" data-gkeep="${f}">${label}</button>`;
+      return `${h}<p class="err">This device and Google Drive have different progress. Which one do you want to keep? The other will be replaced.</p>
+        ${box('This device', NS.drive.summary(S), 0, 'push', 'Keep this device')}${box('Google Drive', NS.drive.summary(drv.remote.state), drv.remote.at, 'pull', 'Keep Google Drive')}`;
+    }
+    return `${h}<p class="soft">${m.at ? `Last synced ${esc(new Date(m.at).toLocaleString())}.` : 'Connected.'}${m.base && m.base !== NS.drive.print(S) ? ' <b>There is newer progress to sync.</b>' : ''} Sprouts only syncs when you tap the button.</p>
+      ${driveNote()}<div class="row"><button class="buy" data-gsync>Sync now</button><button class="back" data-gout>Disconnect</button></div>`;
+  }
+  function drivePaint() {
+    if ($('drive-card')) $('drive-card').innerHTML = driveCard();
+    if ($('drive-note')) $('drive-note').innerHTML = driveNote();
+  }
+  // runs only when a grown-up taps a Drive button; nothing syncs by itself
+  async function driveSync(force) {
+    if (!DRIVE || !NS.drive.on() || drvBusy) return;
+    drvBusy = true; drv = { kind: 'busy', msg: 'Syncing…' }; drivePaint();
+    try {
+      const r = await NS.drive.sync({ force, get: () => S,
+        canPull: () => !P && !gradeCode,                 // never swap progress in the middle of a question or a worksheet
+        pull: state => {
+          const pin = S.settings.pin; S = state; fixup(); if (!S.settings.pin) S.settings.pin = pin;
+          NS.store.save(S); wsOpen = null; SD = null;
+          if (tab === 'welcome' || tab === 'stagedone') tab = 'learn';
+        } });
+      drv = r.did === 'ask' ? { kind: 'ask', remote: r.remote } : r.did === 'off' ? {}
+        : { kind: 'ok', msg: { push: 'Saved to Google Drive.', pull: 'Progress loaded from Google Drive.', same: 'Everything is up to date.', none: 'No Sprouts progress in this Google Drive yet.', later: 'Newer progress is waiting in Google Drive. Tap Sync now.' }[r.did] };
+      if (r.did === 'pull') render();
+    } catch (e) { drv = { kind: e.kind || 'error', msg: e.message }; }
+    drvBusy = false; drivePaint();
+  }
+  // back from Google's sign-in page (Silk can come back without reloading, so this runs on several events)
+  function driveReturn() {
+    const r = DRIVE && NS.drive.takeReturn();
+    if (!r) return;
+    if (r.from === 'parent') { P = null; parentOK = true; pview = 'settings'; tab = 'parent'; }   // sign-in was started from the unlocked Parent corner
+    drv = r.error ? { kind: 'error', msg: r.error } : {};
+    render();
+    if ($('drive-card')) $('drive-card').scrollIntoView({ block: 'center' });
+    if (!r.error) driveSync();
   }
 
   /* ---------- worksheets (parent corner) ---------- */
@@ -597,12 +654,16 @@
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       pmsg = 'Backup downloaded. Keep the file somewhere safe.'; return render();
     }
+    if (d.gsignin) { NS.drive.signIn(d.gsignin); return; }
+    if ('gsync' in d) { if (NS.drive.token()) driveSync(); else NS.drive.signIn('parent'); return; }
+    if (d.gkeep) { if (NS.drive.token()) driveSync(d.gkeep); else NS.drive.signIn('parent'); return; }
+    if ('gout' in d) { NS.drive.disconnect(); drv = { kind: 'ok', msg: 'Disconnected. The copy in Google Drive was kept.' }; return drivePaint(); }
     if ('jreset' in d) { jResetAsk = true; return render(); }
     if ('jreset0' in d) { jResetAsk = false; return render(); }
     if ('jreset2' in d) { NS.journey.restartAll(S); save(); jResetAsk = false; pmsg = 'All journeys are back at Stage 1.'; return render(); }
     if ('reset' in d) { resetAsk = true; return render(); }
     if ('reset0' in d) { resetAsk = false; return render(); }
-    if ('reset2' in d) { S = NS.store.reset(); fixup(); save(); resetAsk = false; parentOK = false; P = null; return go('welcome'); }
+    if ('reset2' in d) { NS.drive.disconnect(); drv = {}; S = NS.store.reset(); fixup(); save(); resetAsk = false; parentOK = false; P = null; return go('welcome'); }
     // practice
     if (!P || tab !== 'practice') return;
     if (d.key && !P.done) {
@@ -725,5 +786,15 @@
   }
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // progress changed in another tab or window (sign-in can come back in a new one): use it instead of overwriting it
+  window.addEventListener('storage', e => {
+    if (e.key !== NS.store.KEY || !e.newValue || P || gradeCode) return;
+    S = NS.store.load(); fixup(); wsOpen = null;
+    if (tab === 'welcome' && S.profile.name) tab = 'learn';
+    if (tab !== 'parent' && tab !== 'stagedone') render();
+  });
   render();
+  driveReturn();
+  window.addEventListener('hashchange', driveReturn);
+  window.addEventListener('pageshow', driveReturn);
 })();

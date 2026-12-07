@@ -151,6 +151,8 @@ h3{font-size:22px;margin-bottom:8px}
 .card.narrow{max-width:440px;margin:4vh auto 0}
 .card.narrow h2{font-size:32px;margin-bottom:8px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+.pcol{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#drive-card .row{margin-top:10px}
 .form{display:flex;flex-direction:column;gap:8px}
 .form label,.lbl{font-weight:800}
 .form input:not([type=checkbox]),.form select{font:inherit;font-size:18px;min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);width:100%}

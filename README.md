@@ -3,7 +3,7 @@
 (Formerly "Number Sprouts". Saved progress and old backup files still work.)
 
 Math and spelling practice for kids (Kindergarten, Grade 1, Grade 2) that runs on a Fire tablet. It works offline,
-has no accounts or ads, and keeps everything on the tablet.
+has no accounts or ads, and keeps everything on the tablet (plus your own Google Drive, if you turn that on).
 
 - **Math**: 21 skills; **Spelling**: 17 skills, all aligned to US Common Core
 - **Journeys**: every skill is a path of 20 stages (Seed → Forest, 4 stages per difficulty level). Finish a stage to unlock the next, earn up to 3 stars each. **One new stage per skill per day**: after passing a stage, the next one opens tomorrow (replaying earlier stages is always allowed). More stages can be released later (`data/journey.js`)
@@ -24,7 +24,7 @@ has no accounts or ads, and keeps everything on the tablet.
 ./tests/run-tests.sh
 ```
 This checks every skill at every level (thousands of generated questions), the mistake detective,
-story problems, spelling word lists (well-formed, no answer showing on screen, believable wrong choices), scoring, streaks, wilting, journeys (stars, unlocking, releasing new stages), no repeated words, avatar drawings, worksheets (codes, repeatable questions, marking, which day gets the credit) and backup/restore. It should finish with **All 150 tests passed**.
+story problems, spelling word lists (well-formed, no answer showing on screen, believable wrong choices), scoring, streaks, wilting, journeys (stars, unlocking, releasing new stages), no repeated words, avatar drawings, worksheets (codes, repeatable questions, marking, which day gets the credit) and backup/restore. It should finish with **All 153 tests passed**.
 You can also open `tests/tests.html` in any browser.
 
 ## 2. Try it on the Mac
@@ -85,7 +85,7 @@ This is perfect for testing, but it only works while the Mac is serving it, and 
 
 **Live at https://bharathm256.github.io/sprouts/** (GitHub Pages, from the `main` branch of
 [bharathm256/sprouts](https://github.com/bharathm256/sprouts)). The repository is public; it holds no personal data:
-your child's name and progress stay on the tablet only.
+your child's name and progress stay on the tablet (and in your own Google Drive, if you turn that on).
 
 1. On the Fire tablet open that address in **Silk** → menu (⋮) → **Add to Home Screen** (or *Install app*).
 2. Open it once while online. After that it works offline. Test by turning on Airplane mode and opening it.
@@ -99,6 +99,12 @@ Progress is tied to this address, so keep using the same one.
 (`npm i @capacitor/core @capacitor/cli @capacitor/android`, `npx cap init`, `npx cap add android`, build in
 Android Studio), then copy the `.apk` to the tablet and allow *Settings → Security → Apps from Unknown Sources*.
 Needs Node.js and Android Studio installed.
+
+### Google Drive sync (optional)
+
+Parent corner → **Google Drive sync** → *Connect Google Drive*, then *Sync now* whenever you like. Nothing syncs by itself.
+On a new device tap *Restore from Google Drive* on the welcome screen. If both devices have new progress, you choose which to keep.
+The copy (name, progress, avatar, settings, PIN) sits in a hidden folder of your own Drive; Sprouts can't see your other files.
 
 ## 6. Spelling
 

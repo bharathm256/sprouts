@@ -443,4 +443,22 @@
     const S = NS.store.merge(fresh(), { coins: 50, profile: { name: 'Leo' }, settings: { goal: 'oops' } });
     eq(S.coins, 50); eq(S.profile.name, 'Leo'); eq(S.profile.pet, 'Biscuit'); eq(S.settings.goal, 20, 'bad type ignored'); eq(S.settings.wiltDays, 7);
   });
+
+  /* ---------- Google Drive sync ---------- */
+  test('drive: fingerprint ignores key order and looking around, but notices progress', () => {
+    const S = fresh(); S.sk['g1-add'] = { s: 5, n: 1, c: 1, t: 5 };
+    const a = NS.drive.print(S), T = NS.store.importJSON(NS.store.exportJSON(S));
+    T.sk['g1-add'] = { t: 5, c: 1, n: 1, s: 5 }; T.subject = 'spelling'; T.today.date = '2030-01-01';
+    eq(NS.drive.print(T), a); T.coins++; ok(NS.drive.print(T) !== a, 'coins should change it');
+  });
+  test('drive: sync never replaces progress when both sides changed', () => {
+    const d = (local, remote, base, empty) => NS.drive.decide({ local, remote, base, empty });
+    eq(d('a', null, '', false), 'push', 'first sync'); eq(d('a', null, '', true), 'none', 'never upload an empty device');
+    eq(d('a', 'b', '', true), 'pull', 'new device'); eq(d('a', 'a', '', false), 'same');
+    eq(d('b', 'a', 'a', false), 'push', 'only this device changed'); eq(d('a', 'b', 'a', false), 'pull', 'only Drive changed');
+    eq(d('b', 'c', 'a', false), 'ask', 'both changed'); eq(d('a', 'b', '', false), 'ask', 'never synced here');
+  });
+  test('drive: summary counts passed stages', () => {
+    const S = fresh(); S.sk.x = { st: [3, 1, 0] }; S.sk.y = { st: [2] }; eq(NS.drive.summary(S).stages, 3);
+  });
 })();
