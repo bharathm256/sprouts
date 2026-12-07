@@ -93,7 +93,7 @@
         <button class="buy big" type="submit">Let's grow!</button>
       </form>
       ${DRIVE ? '<p class="soft">Already use Sprouts on another device?</p><button class="back" data-gsignin="welcome">Restore from Google Drive</button><p id="drive-note" role="status">' + driveNote() + '</p>' : ''}
-      <p class="soft">Grown-ups: tap the lock at the top later to add a PIN, friends' names and interests for story problems.</p></div>`;
+      <p class="soft">Grown-ups: tap the lock at the top later to add a PIN, friends' names and interests for story problems.</p><p class="soft"><a href="privacy.html">Privacy policy</a></p></div>`;
   }
 
   /* ---------- learn ---------- */
@@ -366,7 +366,7 @@
   }
   function driveCard() {
     const m = NS.drive.meta(), h = '<h3>Google Drive sync</h3>';
-    if (!m.on) return `${h}<p class="soft">Optional. Keeps a copy of everything in the Parent corner backup (name, progress, avatar, settings and PIN) in your own Google Drive, so you can carry on from another device. Sprouts can't see your other files.</p>
+    if (!m.on) return `${h}<p class="soft">Optional. Keeps a copy of everything in the Parent corner backup (name, progress, avatar, settings and PIN) in your own Google Drive, so you can carry on from another device. Sprouts can't see your other files. <a href="privacy.html">Privacy policy</a></p>
       ${driveNote()}<div class="row"><button class="buy" data-gsignin="parent">Connect Google Drive</button></div>`;
     if (drv.kind === 'busy') return `${h}<p role="status">Syncing…</p>`;
     if (drv.kind === 'ask') {
@@ -374,7 +374,7 @@
       return `${h}<p class="err">This device and Google Drive have different progress. Which one do you want to keep? The other will be replaced.</p>
         ${box('This device', NS.drive.summary(S), 0, 'push', 'Keep this device')}${box('Google Drive', NS.drive.summary(drv.remote.state), drv.remote.at, 'pull', 'Keep Google Drive')}`;
     }
-    return `${h}<p class="soft">${m.at ? `Last synced ${esc(new Date(m.at).toLocaleString())}.` : 'Connected.'}${m.base && m.base !== NS.drive.print(S) ? ' <b>There is newer progress to sync.</b>' : ''} Sprouts only syncs when you tap the button.</p>
+    return `${h}<p class="soft">${m.at ? `Last synced ${esc(new Date(m.at).toLocaleString())}.` : 'Connected.'}${m.base && m.base !== NS.drive.print(S) ? ' <b>There is newer progress to sync.</b>' : ''} Sprouts only syncs when you tap the button. <a href="privacy.html">Privacy policy</a></p>
       ${driveNote()}<div class="row"><button class="buy" data-gsync>Sync now</button><button class="back" data-gout>Disconnect</button></div>`;
   }
   function drivePaint() {

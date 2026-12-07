@@ -1,7 +1,7 @@
 /* Offline support. After changing ANY file, bump VERSION so tablets pick up the new copy. */
-const VERSION = 'sprouts-v12';
+const VERSION = 'sprouts-v13';
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css',
+  './', 'index.html', 'privacy.html', 'manifest.webmanifest', 'css/app.css',
   'js/core.js', 'data/curriculum.js', 'data/word-problems.js', 'data/spelling.js', 'js/generators.js', 'js/spelling.js', 'js/subjects.js', 'data/journey.js', 'data/shop.js', 'js/journey.js', 'js/avatar.js', 'js/detective.js',
   'js/visuals.js', 'js/logic.js', 'js/store.js', 'js/worksheets.js', 'js/drive.js', 'js/fx.js', 'js/app.js',
   'fonts/baloo2-800.woff2', 'fonts/nunito.woff2', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'

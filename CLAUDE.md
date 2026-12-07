@@ -55,7 +55,7 @@ Key product rules (decided with the user):
   changed, the parent picks which to keep. Sync state is per device (`sprouts-drive` in localStorage), not in the save.
 
 ## Conventions / gotchas
-- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v12`) or tablets keep the cached copy.
+- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v13`) or tablets keep the cached copy.
 - **Don't use CSS `light-dark()`** – older Fire/Silk browsers don't support it (the app is light-theme only).
 - Saved data compatibility: never reorder/remove journey stages (progress is by position) – append, or bump
   `NS.JOURNEY.layout` and add a migration in `js/journey.js` (`upgradeLayout`). Never reuse shop item ids.
@@ -87,8 +87,8 @@ End commit messages with the attribution line the session's system reminder give
 Ask the user before pushing anything they haven't asked for.
 
 ## Open items / ideas (not started)
-- **Google Drive:** the Google Cloud app is in *Testing* mode (only listed test users can sign in). Publishing it needs a
-  privacy policy page. Sync is confirmed working between a laptop and the Fire tablet (Dec 2026).
+- **Google Drive:** the Google Cloud app is in *Testing* mode (only listed test users can sign in). Publishing it needs the
+  privacy policy (`privacy.html`); keep that page true if what Sprouts stores or sends ever changes. Sync is confirmed working between a laptop and the Fire tablet (Dec 2026).
 - **Tamil for age 5+** – parked by the user. Plan discussed: new subject; parent/grandparent **voice recordings** in the
   Parent corner (Fire tablets likely lack Tamil TTS); stages: listen & speak (picture words) → vowels (உயிர்) →
   consonants (மெய்) → உயிர்மெய் grid as a garden → words → sentences/ஆத்திசூடி; finger tracing; tracing worksheets;
