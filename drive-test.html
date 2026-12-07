@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sprouts – Google Drive test</title>
+<style>
+  body { font: 18px/1.5 sans-serif; max-width: 640px; margin: 0 auto; padding: 24px; color: #234; background: #f6fbf4; }
+  button { font: inherit; padding: 12px 20px; border: 0; border-radius: 12px; background: #2e7d32; color: #fff; }
+  button:disabled { background: #9aa89a; }
+  li { margin: 6px 0; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Google Drive test</h1>
+<p>Checks that this device can sign in to Google and save to Drive. It saves one small test file, reads it back and deletes it. It does not touch Sprouts progress.</p>
+<button id="go" disabled>Connect Google Drive</button>
+<ol id="log" aria-live="polite"></ol>
+<script>
+(function () {
+  var CLIENT_ID = '754439124206-jgdqd9rrkdm7lf7vf5he8ksommvg26gf.apps.googleusercontent.com';
+  var SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+  var FILES = 'https://www.googleapis.com/drive/v3/files';
+  var UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
+  var btn = document.getElementById('go'), client;
+
+  function log(ok, text) {
+    var li = document.createElement('li');
+    li.textContent = (ok ? '✅ ' : '❌ ') + text;
+    document.getElementById('log').appendChild(li);
+  }
+
+  async function call(token, url, opt) {
+    opt = opt || {};
+    opt.headers = Object.assign({ Authorization: 'Bearer ' + token }, opt.headers);
+    var r = await fetch(url, opt);
+    if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 400));
+    return r;
+  }
+
+  async function run(token) {
+    var id = null, step = 'Create file';
+    try {
+      var r = await call(token, FILES + '?fields=id', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'sprouts-test.json', parents: ['appDataFolder'] })
+      });
+      id = (await r.json()).id;
+      step = 'Save to Drive';
+      var sent = JSON.stringify({ test: Date.now() });
+      await call(token, UPLOAD + '/' + id + '?uploadType=media', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: sent
+      });
+      log(true, 'Saved to Drive');
+      step = 'Read back';
+      var got = await (await call(token, FILES + '/' + id + '?alt=media', { cache: 'no-store' })).text();
+      if (got !== sent) throw new Error('the file came back different');
+      log(true, 'Read it back correctly');
+      step = 'Find file';
+      var found = await (await call(token, FILES + '?spaces=appDataFolder&fields=files(id)&pageSize=100', { cache: 'no-store' })).json();
+      if (!found.files.some(function (f) { return f.id === id; })) throw new Error('not in the list');
+      log(true, 'Found it in the Sprouts folder');
+    } catch (e) { log(false, step + ': ' + e.message); id = id || null; var failed = true; }
+    if (id) {
+      try { await call(token, FILES + '/' + id, { method: 'DELETE' }); log(true, 'Test file deleted'); }
+      catch (e) { failed = true; log(false, 'Delete test file: ' + e.message); }
+    }
+    if (!failed) log(true, 'ALL GOOD – Drive sync can work on this device');
+    btn.disabled = false;
+  }
+
+  window.gisReady = function () {
+    if (CLIENT_ID.indexOf('PASTE') === 0) return log(false, 'The client ID has not been added yet');
+    client = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID, scope: SCOPE,
+      callback: function (t) {
+        if (t.error) { btn.disabled = false; return log(false, 'Sign-in: ' + t.error + ' ' + (t.error_description || '')); }
+        if (!google.accounts.oauth2.hasGrantedAllScopes(t, SCOPE)) { btn.disabled = false; return log(false, 'Signed in, but Drive permission was not ticked. Please try again.'); }
+        log(true, 'Signed in');
+        run(t.access_token);
+      },
+      error_callback: function (e) { btn.disabled = false; log(false, 'Sign-in window: ' + (e.type || 'unknown problem')); }
+    });
+    log(true, 'Google sign-in loaded');
+    btn.disabled = false;
+  };
+  window.gisFailed = function () { log(false, 'Could not load Google sign-in (offline or blocked on this device)'); };
+  btn.onclick = function () { client.requestAccessToken(); };
+})();
+</script>
+<script src="https://accounts.google.com/gsi/client" async onload="gisReady()" onerror="gisFailed()"></script>
+</body>
+</html>
