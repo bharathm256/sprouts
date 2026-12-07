@@ -88,7 +88,7 @@ Ask the user before pushing anything they haven't asked for.
 
 ## Open items / ideas (not started)
 - **Google Drive:** the Google Cloud app is in *Testing* mode (only listed test users can sign in). Publishing it needs a
-  privacy policy page. `drive-test2.html` is a throwaway sign-in test: delete it once sync works on the tablet.
+  privacy policy page. Sync is confirmed working between a laptop and the Fire tablet (Dec 2026).
 - **Tamil for age 5+** – parked by the user. Plan discussed: new subject; parent/grandparent **voice recordings** in the
   Parent corner (Fire tablets likely lack Tamil TTS); stages: listen & speak (picture words) → vowels (உயிர்) →
   consonants (மெய்) → உயிர்மெய் grid as a garden → words → sentences/ஆத்திசூடி; finger tracing; tracing worksheets;
