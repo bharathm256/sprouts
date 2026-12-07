@@ -80,8 +80,10 @@
     });
   };
 
-  var back = new URLSearchParams(location.hash.slice(1));
-  if (back.has('access_token') || back.has('error')) {
+  // Silk can come back from Google without reloading the page, so check on load, when the address changes, and when shown again.
+  function checkBack() {
+    var back = new URLSearchParams(location.hash.slice(1));
+    if (!back.has('access_token') && !back.has('error')) return;
     history.replaceState(null, '', HERE);               // take the sign-in result out of the address bar
     var want = localStorage.getItem(STATE);
     localStorage.removeItem(STATE);
@@ -90,6 +92,11 @@
     else if ((back.get('scope') || '').split(' ').indexOf(SCOPE) < 0) log(false, 'Signed in, but Drive permission was not ticked. Please try again.');
     else { log(true, 'Signed in'); btn.disabled = true; run(back.get('access_token')); }
   }
+  window.addEventListener('error', function (e) { log(false, 'Page error: ' + e.message); });
+  window.addEventListener('hashchange', checkBack);
+  window.addEventListener('pageshow', checkBack);
+  log(true, 'Page ready (version 3)');
+  checkBack();
 })();
 </script>
 </body>
