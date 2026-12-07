@@ -55,7 +55,7 @@ Key product rules (decided with the user):
   changed, the parent picks which to keep. Sync state is per device (`sprouts-drive` in localStorage), not in the save.
 
 ## Conventions / gotchas
-- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v13`) or tablets keep the cached copy.
+- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v14`) or tablets keep the cached copy.
 - **Don't use CSS `light-dark()`** – older Fire/Silk browsers don't support it (the app is light-theme only).
 - Saved data compatibility: never reorder/remove journey stages (progress is by position) – append, or bump
   `NS.JOURNEY.layout` and add a migration in `js/journey.js` (`upgradeLayout`). Never reuse shop item ids.
