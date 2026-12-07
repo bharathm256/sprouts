@@ -13,9 +13,9 @@
 </style>
 </head>
 <body>
-<h1>Google Drive test</h1>
+<h1>Google Drive test 2</h1>
 <p>Checks that this device can sign in to Google and save to Drive. It saves one small test file, reads it back and deletes it. It does not touch Sprouts progress.</p>
-<button id="go" disabled>Connect Google Drive</button>
+<button id="go">Connect Google Drive</button>
 <ol id="log" aria-live="polite"></ol>
 <script>
 (function () {
@@ -23,7 +23,7 @@
   var SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
   var FILES = 'https://www.googleapis.com/drive/v3/files';
   var UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
-  var btn = document.getElementById('go'), client;
+  var btn = document.getElementById('go');
 
   function log(ok, text) {
     var li = document.createElement('li');
@@ -70,25 +70,27 @@
     btn.disabled = false;
   }
 
-  window.gisReady = function () {
-    if (CLIENT_ID.indexOf('PASTE') === 0) return log(false, 'The client ID has not been added yet');
-    client = google.accounts.oauth2.initTokenClient({
-      client_id: CLIENT_ID, scope: SCOPE,
-      callback: function (t) {
-        if (t.error) { btn.disabled = false; return log(false, 'Sign-in: ' + t.error + ' ' + (t.error_description || '')); }
-        if (!google.accounts.oauth2.hasGrantedAllScopes(t, SCOPE)) { btn.disabled = false; return log(false, 'Signed in, but Drive permission was not ticked. Please try again.'); }
-        log(true, 'Signed in');
-        run(t.access_token);
-      },
-      error_callback: function (e) { btn.disabled = false; log(false, 'Sign-in window: ' + (e.type || 'unknown problem')); }
+  // Sign-in without a popup: this tab goes to Google and comes back with the result after the # in the address.
+  var HERE = location.origin + location.pathname, STATE = 'sprouts-drive-test-state';
+  btn.onclick = function () {
+    var state = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    localStorage.setItem(STATE, state);
+    location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+      client_id: CLIENT_ID, redirect_uri: HERE, response_type: 'token', scope: SCOPE, state: state
     });
-    log(true, 'Google sign-in loaded');
-    btn.disabled = false;
   };
-  window.gisFailed = function () { log(false, 'Could not load Google sign-in (offline or blocked on this device)'); };
-  btn.onclick = function () { client.requestAccessToken(); };
+
+  var back = new URLSearchParams(location.hash.slice(1));
+  if (back.has('access_token') || back.has('error')) {
+    history.replaceState(null, '', HERE);               // take the sign-in result out of the address bar
+    var want = localStorage.getItem(STATE);
+    localStorage.removeItem(STATE);
+    if (!want || back.get('state') !== want) log(false, 'Sign-in: the reply did not match this device. Please try again.');
+    else if (back.has('error')) log(false, 'Sign-in: ' + back.get('error'));
+    else if ((back.get('scope') || '').split(' ').indexOf(SCOPE) < 0) log(false, 'Signed in, but Drive permission was not ticked. Please try again.');
+    else { log(true, 'Signed in'); btn.disabled = true; run(back.get('access_token')); }
+  }
 })();
 </script>
-<script src="https://accounts.google.com/gsi/client" async onload="gisReady()" onerror="gisFailed()"></script>
 </body>
 </html>
