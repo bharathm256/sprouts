@@ -64,6 +64,7 @@
     dbl: '<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="18" cy="26" r="13" fill="#ffc21a" stroke="#c98d00" stroke-width="2.5"/><circle cx="30" cy="20" r="13" fill="#ffd54f" stroke="#c98d00" stroke-width="2.5"/><text x="30" y="26" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#7a5600">2×</text></svg>',
     fly: '<svg width="48" height="48" viewBox="0 0 48 48"><ellipse cx="16" cy="18" rx="10" ry="12" fill="#ff8fb3"/><ellipse cx="32" cy="18" rx="10" ry="12" fill="#8f6bff"/><ellipse cx="17" cy="34" rx="7" ry="8" fill="#ff8fb3"/><ellipse cx="31" cy="34" rx="7" ry="8" fill="#8f6bff"/><rect x="22" y="12" width="4" height="28" rx="2" fill="#2b2b3a"/></svg>',
     pond: '<svg width="48" height="48" viewBox="0 0 48 48"><ellipse cx="24" cy="28" rx="21" ry="12" fill="#3fa9f5"/><path d="M24 28a8 5 0 1 0 8-4l-8 4z" fill="#23a85f"/><circle cx="16" cy="25" r="3" fill="#ff8fb3"/></svg>',
+    xmastree: '<svg width="48" height="48" viewBox="0 0 48 48"><rect x="20" y="38" width="8" height="8" fill="#8d5a2b"/><path d="M24 3L35 17H29L39 29H31L43 40H5L17 29H9L19 17H13Z" fill="#23a85f"/><path d="M24 3l2 5h5l-4 3 1 5-4-3-4 3 1-5-4-3h5z" fill="#ffc21a"/><circle cx="18" cy="30" r="2.5" fill="#ff5f3d"/><circle cx="30" cy="24" r="2.5" fill="#3fa9f5"/><circle cx="25" cy="36" r="2.5" fill="#ffc21a"/></svg>',
     hat: '<svg width="48" height="48" viewBox="0 0 48 48"><ellipse cx="24" cy="32" rx="21" ry="7" fill="#d79b4a"/><path d="M12 31c0-14 6-19 12-19s12 5 12 19z" fill="#e9b25f"/><rect x="12" y="25" width="24" height="5" fill="#ff5f3d"/></svg>'
   };
   const avatar = () => NS.avatar.svg(S.avatar, 'happy', { crop: 'head', size: 40 });
@@ -136,6 +137,7 @@
       <div class="garden"><div class="sunball"></div>
         ${S.owned.fly ? `<div class="deco" style="left:12%;top:30px">${ICON.fly}</div><div class="deco" style="left:30%;top:60px;transform:scale(.7) rotate(-15deg)">${ICON.fly}</div>` : ''}
         ${S.owned.pond ? `<div class="deco" style="left:3%;bottom:14px;transform:scale(1.8);transform-origin:left bottom">${ICON.pond}</div>` : ''}
+        ${S.owned.xmastree ? `<div class="deco" style="right:3%;bottom:14px;transform:scale(1.8);transform-origin:right bottom">${ICON.xmastree}</div>` : ''}
         ${G.skills.map((x, i) => `<div class="plot">${plant(LG.stage(sc(x.id)), i, 84, wilt(x.id))}<span>${esc(x.name)}<br>${wilt(x.id) ? 'needs water' : sc(x.id)}</span></div>`).join('')}
       </div>
       ${waterBanner()}
@@ -159,18 +161,22 @@
 
   /* ---------- shop ---------- */
   function shop() {
-    const card = x => {
+    const card = (x, mine) => {
       const isAv = x.cat === 'avatar', own = x.cat !== 'perk' && S.owned[x.id];
       const have = x.id === 'dbl' ? ` Active for ${S.dblLeft} more.` : x.cat === 'perk' ? ` You have ${S.perks[x.id]}.` : '';
       const pic = isAv ? `<span class="tryon">${NS.avatar.svg(Object.assign({}, S.avatar, { [x.slot]: x.id }), 'happy', { size: 56 })}</span>` : (ICON[x.id] || '');
       const btn = !own ? `<button class="buy" data-buy="${x.id}" ${S.coins < x.price ? 'disabled' : ''}>${coin(16)} ${x.price}</button>`
         : isAv ? (S.avatar[x.slot] === x.id ? '<button class="back" disabled>Wearing it</button>' : `<button class="back" data-look="${x.slot}:${x.id}">Wear it</button>`)
         : '<button class="buy" disabled>Owned</button>';
-      return `<div class="item">${pic}<div><b class="disp" style="font-size:20px">${esc(x.name)}</b><p>${esc(x.desc)}${have}</p>${btn}</div></div>`;
+      const ltd = mine && x.season ? '<span class="tag wait">Limited edition</span><br>' : '';
+      return `<div class="item">${pic}<div>${ltd}<b class="disp" style="font-size:20px">${esc(x.name)}</b><p>${esc(x.desc)}${have}</p>${btn}</div></div>`;
     };
-    const sec = (cat, title) => `<h3 style="margin:18px 0 10px">${title}</h3><div class="shop">${SHOP.filter(x => x.cat === cat).map(card).join('')}</div>`;
+    const sec = (list, title, mine, note, cls) => `<h3 style="margin:18px 0 10px">${title}</h3>${note || ''}<div class="shop${cls || ''}">${list.map(x => card(x, mine)).join('')}</div>`;
+    const P = LG.shopSections(S, Date.now()), xm = NS.SHOP_SEASONS.christmas;
     $('view').innerHTML = `<div class="head" style="margin-top:0"><h2>Spend your coins</h2><span class="pill sunpill">${coin()} ${S.coins} coins</span></div>
-      ${sec('avatar', 'Dress up your avatar')}${sec('perk', 'Power-ups')}${sec('garden', 'Garden')}
+      ${P.christmas.length ? `<div class="xmas">${sec(P.christmas, xm.title, false, `<p class="soft" style="margin:-4px 0 10px"><b>${xm.note}</b></p>`)}</div>` : ''}
+      ${P.avatar.length ? sec(P.avatar, 'Dress up your avatar') : ''}${P.garden.length ? sec(P.garden, 'Garden') : ''}${P.perk.length ? sec(P.perk, 'Power-ups') : ''}
+      ${sec(P.mine, 'My things', true, P.mine.length ? '' : '<p class="soft" style="margin:-4px 0 10px">Things you buy will show up here.</p>')}
       <p class="soft" style="margin-top:18px">New items are coming soon. Keep growing!</p>`;
   }
 
@@ -629,7 +635,8 @@
     if ('water' in d) return startReview();
     if (d.buy) {
       const x = SHOP.find(i => i.id === d.buy);
-      if (S.coins >= x.price) {
+      if (!LG.canBuy(S, x, Date.now())) { if (!LG.onSale(x, Date.now())) toast('Sorry, this Christmas special has finished.'); return render(); }
+      {
         S.coins -= x.price;
         if (x.id === 'dbl') S.dblLeft += 5; else if (x.cat === 'perk') S.perks[x.id]++; else { S.owned[x.id] = 1; if (x.cat === 'avatar') S.avatar[x.slot] = x.id; }
         save(); NS.fx.sound('coin'); toast(`Bought ${esc(x.name)}!`); render();

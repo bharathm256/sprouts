@@ -31,6 +31,8 @@
     cap: () => `<path d="M33 34Q34 12 60 11Q86 12 87 34Z" fill="#ff5f3d"/><path d="M80 32Q98 31 104 37Q92 40 80 37Z" fill="#c62828"/><circle cx="60" cy="12" r="3" fill="#c62828"/>`,
     hat: () => `<ellipse cx="60" cy="27" rx="38" ry="8" fill="#d79b4a"/><path d="M40 27Q40 4 60 4Q80 4 80 27Z" fill="#e9b25f"/><rect x="40" y="18" width="40" height="6" fill="#ff5f3d"/>`,
     crown: () => `<path d="M38 28L38 8L48 18L60 2L72 18L82 8L82 28Z" fill="#ffc21a" stroke="#c98d00" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="20" r="3.5" fill="#ff5f3d"/><circle cx="47" cy="23" r="2.5" fill="#3fa9f5"/><circle cx="73" cy="23" r="2.5" fill="#23a85f"/>`,
+    santa: () => `<path d="M34 30Q34 8 62 6Q82 6 86 30Z" fill="#d32f2f"/><path d="M62 6Q84 4 94 26Q86 16 74 14Z" fill="#d32f2f"/><circle cx="94" cy="27" r="6" fill="#fff"/><rect x="31" y="26" width="58" height="10" rx="5" fill="#fff"/>`,
+    antlers: () => `<g fill="none" stroke="#8d5a2b" stroke-width="5" stroke-linecap="round"><path d="M44 26L36 6M38 14L28 10M40 18L50 10"/><path d="M76 26L84 6M82 14L92 10M80 18L70 10"/></g><path d="M34 28Q60 14 86 28" stroke="#8d5a2b" stroke-width="4" fill="none" stroke-linecap="round"/>`,
     // glasses (eyes at y=50)
     round: () => `<g fill="none" stroke="${INK}" stroke-width="2.6"><circle cx="50" cy="50" r="8"/><circle cx="70" cy="50" r="8"/><path d="M58 50h4M42 48l-8-2M78 48l8-2"/></g>`,
     shades: () => `<path d="M39 44h18v7q0 6-9 6t-9-6zM63 44h18v7q0 6-9 6t-9-6z" fill="${INK}"/><path d="M57 46h6" stroke="${INK}" stroke-width="3"/><path d="M42 47l4 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
@@ -38,6 +40,7 @@
     cape: () => `<path d="M40 80Q60 74 80 80L96 140Q60 150 24 140Z" fill="#c62828"/><path d="M40 80Q60 74 80 80L78 86Q60 81 42 86Z" fill="#a31515"/>`,
     // things to hold (drawn at the right hand)
     balloon: (x, y) => `<path d="M${x} ${y}Q${x + 6} ${y - 30} ${x + 4} ${y - 52}" stroke="${INK}" stroke-width="1.5" fill="none"/><ellipse cx="${x + 4}" cy="${y - 66}" rx="13" ry="16" fill="#ff5f3d"/><ellipse cx="${x - 1}" cy="${y - 72}" rx="3" ry="5" fill="#fff" opacity=".5"/>`,
+    candycane: (x, y) => `<path d="M${x} ${y}L${x} ${y - 30}Q${x} ${y - 44} ${x + 9} ${y - 44}Q${x + 18} ${y - 44} ${x + 18} ${y - 34}" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M${x} ${y - 4}L${x} ${y - 30}Q${x} ${y - 44} ${x + 9} ${y - 44}Q${x + 18} ${y - 44} ${x + 18} ${y - 34}" stroke="#d32f2f" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="5 5"/>`,
     wand: (x, y) => `<path d="M${x} ${y}L${x + 10} ${y - 26}" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><path d="M${x + 11} ${y - 39}l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffc21a" stroke="#c98d00" stroke-width="1"/>`
   };
 
