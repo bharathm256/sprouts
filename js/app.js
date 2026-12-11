@@ -64,7 +64,6 @@
     dbl: '<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="18" cy="26" r="13" fill="#ffc21a" stroke="#c98d00" stroke-width="2.5"/><circle cx="30" cy="20" r="13" fill="#ffd54f" stroke="#c98d00" stroke-width="2.5"/><text x="30" y="26" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#7a5600">2×</text></svg>',
     fly: '<svg width="48" height="48" viewBox="0 0 48 48"><ellipse cx="16" cy="18" rx="10" ry="12" fill="#ff8fb3"/><ellipse cx="32" cy="18" rx="10" ry="12" fill="#8f6bff"/><ellipse cx="17" cy="34" rx="7" ry="8" fill="#ff8fb3"/><ellipse cx="31" cy="34" rx="7" ry="8" fill="#8f6bff"/><rect x="22" y="12" width="4" height="28" rx="2" fill="#2b2b3a"/></svg>',
     pond: '<svg width="48" height="48" viewBox="0 0 48 48"><ellipse cx="24" cy="28" rx="21" ry="12" fill="#3fa9f5"/><path d="M24 28a8 5 0 1 0 8-4l-8 4z" fill="#23a85f"/><circle cx="16" cy="25" r="3" fill="#ff8fb3"/></svg>',
-    xmastree: '<svg width="48" height="48" viewBox="0 0 48 48"><rect x="20" y="38" width="8" height="8" fill="#8d5a2b"/><path d="M24 3L35 17H29L39 29H31L43 40H5L17 29H9L19 17H13Z" fill="#23a85f"/><path d="M24 3l2 5h5l-4 3 1 5-4-3-4 3 1-5-4-3h5z" fill="#ffc21a"/><circle cx="18" cy="30" r="2.5" fill="#ff5f3d"/><circle cx="30" cy="24" r="2.5" fill="#3fa9f5"/><circle cx="25" cy="36" r="2.5" fill="#ffc21a"/></svg>',
     hat: '<svg width="48" height="48" viewBox="0 0 48 48"><ellipse cx="24" cy="32" rx="21" ry="7" fill="#d79b4a"/><path d="M12 31c0-14 6-19 12-19s12 5 12 19z" fill="#e9b25f"/><rect x="12" y="25" width="24" height="5" fill="#ff5f3d"/></svg>'
   };
   const avatar = () => NS.avatar.svg(S.avatar, 'happy', { crop: 'head', size: 40 });
@@ -137,7 +136,6 @@
       <div class="garden"><div class="sunball"></div>
         ${S.owned.fly ? `<div class="deco" style="left:12%;top:30px">${ICON.fly}</div><div class="deco" style="left:30%;top:60px;transform:scale(.7) rotate(-15deg)">${ICON.fly}</div>` : ''}
         ${S.owned.pond ? `<div class="deco" style="left:3%;bottom:14px;transform:scale(1.8);transform-origin:left bottom">${ICON.pond}</div>` : ''}
-        ${S.owned.xmastree ? `<div class="deco" style="left:50%;top:14px;transform:scale(1.5);transform-origin:top left">${ICON.xmastree}</div>` : ''}
         ${G.skills.map((x, i) => `<div class="plot">${plant(LG.stage(sc(x.id)), i, 84, wilt(x.id))}<span>${esc(x.name)}<br>${wilt(x.id) ? 'needs water' : sc(x.id)}</span></div>`).join('')}
       </div>
       ${waterBanner()}

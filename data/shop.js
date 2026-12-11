@@ -27,8 +27,7 @@ NS.SHOP_ITEMS = [
 
   { id: 'santa', cat: 'avatar', slot: 'hat', name: 'Santa hat', desc: 'Ho ho ho! Merry Christmas!', price: 100, season: 'christmas' },
   { id: 'antlers', cat: 'avatar', slot: 'hat', name: 'Reindeer antlers', desc: 'Dash away like Rudolph.', price: 120, season: 'christmas' },
-  { id: 'candycane', cat: 'avatar', slot: 'extra', name: 'Candy cane', desc: 'Sweet red and white stripes.', price: 60, season: 'christmas' },
-  { id: 'xmastree', cat: 'garden', name: 'Christmas tree', desc: 'A twinkly tree for your garden.', price: 150, season: 'christmas' }
+  { id: 'candycane', cat: 'avatar', slot: 'extra', name: 'Candy cane', desc: 'Sweet red and white stripes.', price: 60, season: 'christmas' }
 ];
 
 // Limited-time seasons: first and last day as MM-DD (both included), every year

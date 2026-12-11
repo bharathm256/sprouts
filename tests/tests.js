@@ -199,7 +199,7 @@
   test('mastery: second-try answers earn about half', () => ok(LG.gain(0, false) - 0 === 7));
   const shopItem = id => NS.SHOP_ITEMS.find(x => x.id === id), clockAt = (y, m, d, h, mi, se) => new Date(y, m - 1, d, h, mi, se).getTime();
   test('shop: Christmas items are on sale 1 to 31 December only, in any year', () => {
-    [2026, 2031].forEach(y => ['santa', 'antlers', 'candycane', 'xmastree'].forEach(id => {
+    [2026, 2031].forEach(y => ['santa', 'antlers', 'candycane'].forEach(id => {
       ok(!LG.onSale(shopItem(id), clockAt(y, 11, 30, 23, 59, 59)), id + ' 30 Nov'); ok(LG.onSale(shopItem(id), clockAt(y, 12, 1, 0, 0, 0)), id + ' 1 Dec');
       ok(LG.onSale(shopItem(id), clockAt(y, 12, 31, 23, 59, 59)), id + ' 31 Dec'); ok(!LG.onSale(shopItem(id), clockAt(y + 1, 1, 1, 0, 0, 0)), id + ' 1 Jan');
     }));
@@ -215,11 +215,11 @@
   test('shop: sections follow the season and what is owned', () => {
     const S = NS.store.fresh(), dec = clockAt(2026, 12, 10, 9, 0, 0), jan = clockAt(2027, 1, 1, 0, 0, 0), ids = l => l.map(x => x.id).join(',');
     let P = LG.shopSections(S, dec);
-    eq(ids(P.christmas), 'santa,antlers,candycane,xmastree'); ok(!P.avatar.some(x => x.season) && !P.garden.some(x => x.season)); eq(P.mine.length, 0);
+    eq(ids(P.christmas), 'santa,antlers,candycane'); ok(!P.avatar.some(x => x.season) && !P.garden.some(x => x.season)); eq(P.mine.length, 0);
     P = LG.shopSections(S, jan); eq(P.christmas.length, 0); ok(![].concat(P.avatar, P.garden, P.perk, P.mine).some(x => x.season), 'hidden out of season');
-    S.owned.santa = 1; S.owned.xmastree = 1; S.owned.party = 1;
+    S.owned.santa = 1; S.owned.party = 1;
     [dec, jan].forEach(t => {
-      P = LG.shopSections(S, t); eq(ids(P.mine), 'party,santa,xmastree');
+      P = LG.shopSections(S, t); eq(ids(P.mine), 'party,santa');
       ok(![].concat(P.christmas, P.avatar, P.garden).some(x => S.owned[x.id]), 'owned not for sale');
       eq(ids(P.perk), 'hint,skip,dbl');
     });
