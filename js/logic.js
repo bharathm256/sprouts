@@ -3,8 +3,24 @@
   const DAY = NS.DAY, pad = n => String(n).padStart(2, '0');
   const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 
+  // true when s is a real "MM-DD" date (02-29 is allowed)
+  const mmdd = s => {
+    const m = typeof s === 'string' && /^(\d\d)-(\d\d)$/.exec(s);
+    return !!m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][+m[1] - 1];
+  };
+
   const L = NS.logic = {
     dayKey,
+    // id of the first switched-on skin whose MM-DD range includes today (year ignored), or ''
+    skin: (list, now) => {
+      if (!Array.isArray(list)) return '';
+      const d = new Date(now), md = `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      for (const k of list) {
+        if (!k || typeof k !== 'object' || k.on !== true || typeof k.id !== 'string' || !k.id || !mmdd(k.start) || !mmdd(k.end)) continue;
+        if (k.start <= k.end ? md >= k.start && md <= k.end : md >= k.start || md <= k.end) return k.id;
+      }
+      return '';
+    },
     level: s => Math.min(5, 1 + Math.floor(s / 20)),                 // mastery 0-19 -> level 1 ... 80-100 -> level 5
     stage: s => (s <= 0 ? 0 : s < 30 ? 1 : s < 60 ? 2 : s < 100 ? 3 : 4), // seed, sprout, leaves, bud, flower
     // right answer: big jumps early, small jumps near 100 (like IXL). Second try earns half.
