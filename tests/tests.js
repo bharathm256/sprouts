@@ -489,4 +489,31 @@
   test('drive: summary counts passed stages', () => {
     const S = fresh(); S.sk.x = { st: [3, 1, 0] }; S.sk.y = { st: [2] }; eq(NS.drive.summary(S).stages, 3);
   });
+
+  /* ---------- seasonal skins ---------- */
+  const sk = (list, y, m, d) => NS.logic.skin(list, new Date(y, m - 1, d, 12).getTime());
+  const xm = { id: 'xmas', start: '12-01', end: '12-31', on: true }, ny = { id: 'ny', start: '12-20', end: '01-05', on: true };
+  test('skin: first and last day count, the days around them do not', () => {
+    eq(sk([xm], 2026, 12, 1), 'xmas'); eq(sk([xm], 2026, 12, 31), 'xmas'); eq(sk([xm], 2026, 11, 30), ''); eq(sk([xm], 2027, 1, 1), '');
+    eq(sk([xm], 2030, 12, 15), 'xmas', 'year ignored');
+  });
+  test('skin: a range can cross New Year', () => {
+    eq(sk([ny], 2026, 12, 20), 'ny'); eq(sk([ny], 2026, 12, 31), 'ny'); eq(sk([ny], 2027, 1, 1), 'ny'); eq(sk([ny], 2027, 1, 5), 'ny');
+    eq(sk([ny], 2026, 12, 19), ''); eq(sk([ny], 2027, 1, 6), ''); eq(sk([ny], 2027, 6, 1), '');
+  });
+  test('skin: switched off, empty list and overlaps', () => {
+    eq(sk([{ id: 'x', start: '12-01', end: '12-31', on: false }], 2026, 12, 10), ''); eq(sk([], 2026, 12, 10), '');
+    eq(sk(null, 2026, 12, 10), ''); eq(sk(undefined, 2026, 12, 10), '');
+    eq(sk([{ id: 'a', start: '12-01', end: '12-31', on: true }, { id: 'b', start: '12-05', end: '12-15', on: true }], 2026, 12, 10), 'a', 'first match wins');
+  });
+  test('skin: faulty entries are skipped without errors', () => {
+    const bad = [null, 5, 'x', [], {}, { id: 'a' }, { id: 3, start: '12-01', end: '12-31', on: true }, { id: 'b', start: 'oops', end: '12-31', on: true },
+      { id: 'c', start: '12-01', end: '12-31' }, { id: 'd', start: '13-01', end: '12-31', on: true }, { id: 'e', start: '02-30', end: '12-31', on: true },
+      { id: 'f', start: '12-01', end: 1231, on: true }, { id: '', start: '12-01', end: '12-31', on: true }];
+    eq(sk(bad.concat([xm]), 2026, 12, 10), 'xmas'); eq(sk(bad, 2026, 12, 10), '');
+    eq(sk([{ id: 'leap', start: '02-29', end: '03-01', on: true }], 2028, 2, 29), 'leap', '02-29 is a real date');
+  });
+  test('skin: the shipped list gives christmas in December only', () => {
+    eq(sk(NS.SKINS, 2026, 12, 1), 'christmas'); eq(sk(NS.SKINS, 2026, 12, 31), 'christmas'); eq(sk(NS.SKINS, 2026, 11, 30), ''); eq(sk(NS.SKINS, 2027, 1, 1), '');
+  });
 })();

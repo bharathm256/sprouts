@@ -24,7 +24,7 @@ has no accounts or ads, and keeps everything on the tablet (plus your own Google
 ./tests/run-tests.sh
 ```
 This checks every skill at every level (thousands of generated questions), the mistake detective,
-story problems, spelling word lists (well-formed, no answer showing on screen, believable wrong choices), scoring, streaks, wilting, journeys (stars, unlocking, releasing new stages), no repeated words, avatar drawings, worksheets (codes, repeatable questions, marking, which day gets the credit) and backup/restore. It should finish with **All 156 tests passed**.
+story problems, spelling word lists (well-formed, no answer showing on screen, believable wrong choices), scoring, streaks, wilting, journeys (stars, unlocking, releasing new stages), no repeated words, avatar drawings, worksheets (codes, repeatable questions, marking, which day gets the credit) and backup/restore. It should finish with **All 161 tests passed**.
 You can also open `tests/tests.html` in any browser.
 
 ## 2. Try it on the Mac

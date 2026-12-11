@@ -8,7 +8,7 @@ TMP="$(mktemp -t sprouts-tests).js"
   echo 'var window = this; var out = [];'
   echo 'var localStorage = { _d: {}, getItem(k) { return this._d[k] ?? null; }, setItem(k, v) { this._d[k] = String(v); }, removeItem(k) { delete this._d[k]; } };'
   echo 'try {'
-  cat js/core.js data/curriculum.js data/word-problems.js data/spelling.js js/generators.js js/spelling.js js/subjects.js data/journey.js data/shop.js js/journey.js js/avatar.js js/detective.js js/visuals.js js/logic.js js/store.js js/worksheets.js js/drive.js tests/tests.js
+  cat js/core.js data/curriculum.js data/word-problems.js data/spelling.js js/generators.js js/spelling.js js/subjects.js data/journey.js data/shop.js js/journey.js js/avatar.js js/detective.js js/visuals.js data/skins.js js/logic.js js/store.js js/worksheets.js js/drive.js tests/tests.js
   echo '} catch (e) { NS.testResults = (NS.testResults || []).concat([{ name: "loading the code", ok: false, err: String(e) + " line " + e.line }]); }'
   echo 'var r = NS.testResults, bad = r.filter(x => !x.ok);'
   echo 'r.forEach(x => out.push((x.ok ? "  PASS  " : "  FAIL  ") + x.name + (x.err ? "\n        -> " + x.err : "")));'

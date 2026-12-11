@@ -615,7 +615,11 @@
     document.body.appendChild(e);
   }
   function go(t) { tab = t; pmsg = ''; render(); window.scrollTo(0, 0); }
-  function render() { top(); ({ welcome, learn, garden, shop, practice, parent, journey, stagedone, avatar: avatarView })[tab](); }
+  function render() {
+    const skin = LG.skin(NS.SKINS, Date.now());
+    if (skin) document.documentElement.dataset.skin = skin; else delete document.documentElement.dataset.skin;
+    top(); ({ welcome, learn, garden, shop, practice, parent, journey, stagedone, avatar: avatarView })[tab]();
+  }
 
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;

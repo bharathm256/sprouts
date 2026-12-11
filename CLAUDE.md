@@ -31,6 +31,7 @@ Everything hangs off one global `NS`. Scripts load in this order (`index.html`, 
 | `js/avatar.js` | SVG kid avatar, moods `happy/yay/sad/cheer`, item drawings (`ITEMS`) |
 | `js/detective.js` | mistake detective: `NS.diag` (math), `NS.diagWord` (spelling), `NS.diagAny` |
 | `js/visuals.js` | "Show me" pictures (number line, base-ten blocks, ten frame, coins, word tiles…) |
+| `data/skins.js` | seasonal skins (`NS.SKINS`: id, `MM-DD` start/end, on/off); `NS.logic.skin` picks one by the tablet's date |
 | `js/logic.js` | coins, streak, daily goal, wilting (pure, tested) |
 | `js/store.js` | save/load/backup. **`merge()` only keeps keys present in `fresh()`** → new saved fields MUST be added to `fresh()` |
 | `js/worksheets.js` | printable sheets; seeded by a **sheet code** so any device regenerates identical questions; stage sheets (`-S` codes) |
@@ -50,6 +51,7 @@ Key product rules (decided with the user):
 - **Worksheets:** each chosen skill prints **all questions of its next stage**; entering answers plays that stage
   (paper = 2 points per right answer), respecting one-new-stage-per-day. Old (non-stage) codes still work as practice.
 - **Avatar** reacts on every question (jump on right; sad then "You can do it!" on wrong). Shop items are worn by the avatar.
+- **Seasonal skins:** `data/skins.js` lists skins by `MM-DD` range; `render()` sets `data-skin` on `<html>` from the tablet's date and the look is CSS in `app.css` under `[data-skin="…"]`. Right/wrong/button colours and worksheets never change with a skin. Nothing is saved.
 - **Shop seasons:** items with `season` (Christmas, 1–31 Dec, device date, `NS.SHOP_SEASONS`) can only be *bought* in season;
   owned ones stay usable all year and live under "My things". Season never affects wearing or the garden.
 - **Backup** (Parent corner) contains everything (progress, avatar, items, coins, settings, PIN). Verified.
@@ -57,7 +59,7 @@ Key product rules (decided with the user):
   changed, the parent picks which to keep. Sync state is per device (`sprouts-drive` in localStorage), not in the save.
 
 ## Conventions / gotchas
-- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v15`) or tablets keep the cached copy.
+- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v16`) or tablets keep the cached copy.
 - **Don't use CSS `light-dark()`** – older Fire/Silk browsers don't support it (the app is light-theme only).
 - Saved data compatibility: never reorder/remove journey stages (progress is by position) – append, or bump
   `NS.JOURNEY.layout` and add a migration in `js/journey.js` (`upgradeLayout`). Never reuse shop item ids.
@@ -68,7 +70,7 @@ Key product rules (decided with the user):
 
 ## Testing
 - `./tests/run-tests.sh` – runs `tests/tests.js` with macOS's built-in JavaScript engine (`osascript -l JavaScript`).
-  **Mac only.** On other systems open `tests/tests.html` in a browser. Expect **All 156 tests passed**.
+  **Mac only.** On other systems open `tests/tests.html` in a browser. Expect **All 161 tests passed**.
 - Tests cover generators (thousands of questions per skill/level), detective cases, spelling lists, no-repeat rules,
   journeys (stars/unlock/daily rule/migrations/restart), avatar drawings, shop data, worksheets (codes, determinism,
   printing every stage), saving/backup. `js/app.js` (DOM) has no unit tests.
