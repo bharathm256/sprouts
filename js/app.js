@@ -137,7 +137,7 @@
       <div class="garden"><div class="sunball"></div>
         ${S.owned.fly ? `<div class="deco" style="left:12%;top:30px">${ICON.fly}</div><div class="deco" style="left:30%;top:60px;transform:scale(.7) rotate(-15deg)">${ICON.fly}</div>` : ''}
         ${S.owned.pond ? `<div class="deco" style="left:3%;bottom:14px;transform:scale(1.8);transform-origin:left bottom">${ICON.pond}</div>` : ''}
-        ${S.owned.xmastree ? `<div class="deco" style="right:3%;bottom:14px;transform:scale(1.8);transform-origin:right bottom">${ICON.xmastree}</div>` : ''}
+        ${S.owned.xmastree ? `<div class="deco" style="left:50%;top:14px;transform:scale(1.5);transform-origin:top left">${ICON.xmastree}</div>` : ''}
         ${G.skills.map((x, i) => `<div class="plot">${plant(LG.stage(sc(x.id)), i, 84, wilt(x.id))}<span>${esc(x.name)}<br>${wilt(x.id) ? 'needs water' : sc(x.id)}</span></div>`).join('')}
       </div>
       ${waterBanner()}
@@ -636,11 +636,9 @@
     if (d.buy) {
       const x = SHOP.find(i => i.id === d.buy);
       if (!LG.canBuy(S, x, Date.now())) { if (!LG.onSale(x, Date.now())) toast('Sorry, this Christmas special has finished.'); return render(); }
-      {
-        S.coins -= x.price;
-        if (x.id === 'dbl') S.dblLeft += 5; else if (x.cat === 'perk') S.perks[x.id]++; else { S.owned[x.id] = 1; if (x.cat === 'avatar') S.avatar[x.slot] = x.id; }
-        save(); NS.fx.sound('coin'); toast(`Bought ${esc(x.name)}!`); render();
-      }
+      S.coins -= x.price;
+      if (x.id === 'dbl') S.dblLeft += 5; else if (x.cat === 'perk') S.perks[x.id]++; else { S.owned[x.id] = 1; if (x.cat === 'avatar') S.avatar[x.slot] = x.id; }
+      save(); NS.fx.sound('coin'); toast(`Bought ${esc(x.name)}!`); render();
       return;
     }
     // parent corner
