@@ -618,6 +618,7 @@
   function render() {
     const skin = LG.skin(NS.SKINS, Date.now());
     if (skin) document.documentElement.dataset.skin = skin; else delete document.documentElement.dataset.skin;
+    document.documentElement.dataset.tab = tab;
     top(); ({ welcome, learn, garden, shop, practice, parent, journey, stagedone, avatar: avatarView })[tab]();
   }
 
