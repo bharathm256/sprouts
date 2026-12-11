@@ -1,6 +1,6 @@
 @font-face{font-family:"Baloo 2";src:url(../fonts/baloo2-800.woff2) format("woff2");font-weight:600 800;font-display:swap}
 @font-face{font-family:Nunito;src:url(../fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
-:root,.ws{--bg:#cfeaff;--line:#d3e6f5}
+:root,.ws,.wsprev{--bg:#cfeaff;--line:#d3e6f5}
 :root{color-scheme:light;--panel:#ffffff;--ink:#15304a;--soft:#566e86;--grass:#23a85f;--grass2:#dcf6e6;--sun:#ffc21a;--sun2:#fff3c4;--coral:#ff5f3d;--coral2:#ffe4dc;--water:#1f8fe0;--water2:#e1f1ff;--det:#efe9ff;--det-ink:#3b2a8a}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%;margin:0}
