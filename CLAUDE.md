@@ -51,7 +51,7 @@ Key product rules (decided with the user):
 - **Worksheets:** each chosen skill prints **all questions of its next stage**; entering answers plays that stage
   (paper = 2 points per right answer), respecting one-new-stage-per-day. Old (non-stage) codes still work as practice.
 - **Avatar** reacts on every question (jump on right; sad then "You can do it!" on wrong). Shop items are worn by the avatar.
-- **Seasonal skins:** `data/skins.js` lists skins by `MM-DD` range; `render()` sets `data-skin` on `<html>` from the tablet's date and the look is CSS in `app.css` under `[data-skin="…"]`. Right/wrong/button colours and worksheets never change with a skin. Nothing is saved.
+- **Seasonal skins:** `data/skins.js` lists skins by `MM-DD` range; `render()` sets `data-skin` on `<html>` from the tablet's date and the look is CSS in `app.css` under `[data-skin="…"]`. Right/wrong/button colours and worksheets never change with a skin. Nothing is saved. The Christmas skin has a large background tree (`#xtree` in `index.html`, fixed bottom-right, behind everything, hidden on My garden via `data-tab` set in `render()`); any new text placed directly on the page background must stay readable over it (give it a solid page-coloured backing under `[data-skin="christmas"]`).
 - **Shop seasons:** items with `season` (Christmas, 1–31 Dec, device date, `NS.SHOP_SEASONS`) can only be *bought* in season;
   owned ones stay usable all year and live under "My things". Season never affects wearing or the garden.
 - **Backup** (Parent corner) contains everything (progress, avatar, items, coins, settings, PIN). Verified.
@@ -59,7 +59,7 @@ Key product rules (decided with the user):
   changed, the parent picks which to keep. Sync state is per device (`sprouts-drive` in localStorage), not in the save.
 
 ## Conventions / gotchas
-- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v16`) or tablets keep the cached copy.
+- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v17`) or tablets keep the cached copy.
 - **Don't use CSS `light-dark()`** – older Fire/Silk browsers don't support it (the app is light-theme only).
 - Saved data compatibility: never reorder/remove journey stages (progress is by position) – append, or bump
   `NS.JOURNEY.layout` and add a migration in `js/journey.js` (`upgradeLayout`). Never reuse shop item ids.
