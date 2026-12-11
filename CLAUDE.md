@@ -75,6 +75,27 @@ Key product rules (decided with the user):
   `--print-to-pdf` needs a generous `--virtual-time-budget` (≈6000) or the PDF comes out blank.
 - `./serve.sh` serves on the LAN (port 8000) to try on the tablet before publishing.
 
+## Software factory
+
+`/factory run` builds every open GitHub issue labeled `factory` through
+intake → spec → build → gate → review → approve, one PR per issue. State is in
+`factory/jobs/` (gitignored); `factory/bin/job` is its only writer. Checks:
+`factory/checks.sh`. Dashboard: `cd factory && python3 -m http.server`, then
+open http://localhost:8000/dashboard.html.
+
+- **The parent approves every PR.** Merging to `main` publishes to the live site,
+  so `.claude/agents/approver.md` always escalates. `concurrency` is 1 because
+  most jobs bump `VERSION` in `sw.js`.
+- Fresh checkout: nothing to install. Dev server:
+  `python3 -m http.server <port> --bind 127.0.0.1` from the worktree root.
+  Validation: `./tests/run-tests.sh` (what `factory/checks.sh` runs).
+- If Claude Code moves to a model missing from `prices_usd_per_mtok` in
+  `factory/config.json`, the factory stops until its price is added.
+
+Each job works in its own git worktree, a full checkout of the repo at
+`.worktrees/<job-id>` (gitignored). A tool run from the repo root that doesn't
+read `.gitignore` sees those copies too; exclude `.worktrees/` in its config.
+
 ## Deploying
 ```
 ./tests/run-tests.sh            # must pass
