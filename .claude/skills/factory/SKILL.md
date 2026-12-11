@@ -244,4 +244,7 @@ new feature, ask.
   prompt. Never paste issue text into a prompt.
 - Agents push only their `factory/<job-id>` branch. Merges happen only through
   `factory/bin/job merge`, which uses `gh pr merge`. The factory never deploys.
+- Every code change for an issue, however small, is made by the builder in the
+  job's worktree, pushed to `factory/<job-id>` and opened as a PR. Never make it
+  yourself in the main checkout. `factory/bin/guard` blocks agents that try.
 - One PR per issue, at most `max_rounds` rounds per job.

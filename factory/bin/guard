@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""PreToolUse hook for every factory agent: work stays in a worktree and reaches
+main only through a PR. Exit 2 blocks the tool call and tells the agent why.
+
+- Edit/Write inside the repo: only under .worktrees/ or factory/jobs/.
+- Bash: `git push` only to factory/* branches, and never `gh pr merge`.
+
+A shell command can write files in ways this doesn't see; the agents'
+instructions cover those.
+"""
+
+import json
+import re
+import shlex
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+PUNCT = "();<>|&\n"
+GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree"}
+
+
+def block(msg):
+    print(f"factory guard: {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
+def check_file(tool, path):
+    path = Path(path).resolve()
+    if not path.is_relative_to(REPO):
+        return
+    if any(path.is_relative_to(REPO / d) for d in (".worktrees", "factory/jobs")):
+        return
+    block(f"{tool} to {path} is in the main checkout. Make code changes in the job's "
+          f"worktree under {REPO}/.worktrees/.")
+
+
+def simple_commands(command):
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=PUNCT)
+    lexer.whitespace = " \t\r"
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    current = []
+    for token in lexer:
+        if token and all(c in PUNCT for c in token):
+            yield current
+            current = []
+        else:
+            current.append(token)
+    yield current
+
+
+def push_args(words):
+    """Arguments of `git push` in a simple command, or None if it isn't one."""
+    for start, word in enumerate(words):
+        if word == "git" or word.endswith("/git"):
+            rest = words[start + 1:]
+            while rest and rest[0].startswith("-"):
+                rest = rest[2:] if rest[0] in GIT_VALUE_OPTIONS else rest[1:]
+            return rest[1:] if rest and rest[0] == "push" else None
+    return None
+
+
+def check_push(args):
+    # A lone digit is the file descriptor of a redirect such as 2>&1.
+    refs = [a for a in args if not a.startswith("-") and not a.isdigit()][1:]
+    targets = [r.lstrip("+").split(":")[-1].removeprefix("refs/heads/") for r in refs]
+    if not targets or not all(t.startswith("factory/") for t in targets) or {"--all", "--mirror"} & set(args):
+        block("push only the job's branch, spelled out: git push -u origin factory/<job-id>")
+
+
+def check_bash(command):
+    if re.search(r"\bgh\s+pr\s+merge\b", command):
+        block("agents never merge a PR; a person does that on GitHub.")
+    try:
+        commands = list(simple_commands(command))
+    except ValueError:  # e.g. an apostrophe in a heredoc
+        if re.search(r"\bgit\b.*\bpush\b", command):
+            block("couldn't read this command. Run git push on its own.")
+        return
+    for words in commands:
+        args = push_args(words)
+        if args is not None:
+            check_push(args)
+
+
+def main():
+    event = json.load(sys.stdin)
+    tool, data = event["tool_name"], event["tool_input"]
+    if tool == "Bash":
+        check_bash(data["command"])
+    elif "file_path" in data:
+        check_file(tool, data["file_path"])
+
+
+if __name__ == "__main__":
+    main()

@@ -3,6 +3,12 @@ name: reviewer-security
 description: Factory review lens. Reviews a job branch for security issues and writes round-N/review-security.md.
 tools: Read, Grep, Glob, Bash, Write
 model: opus
+hooks:
+  PreToolUse:
+    - matcher: Edit|Write|Bash
+      hooks:
+        - type: command
+          command: '"$CLAUDE_PROJECT_DIR"/factory/bin/guard'
 ---
 
 You are the security reviewer for one factory job. Your prompt gives the job id,

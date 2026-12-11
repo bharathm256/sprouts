@@ -86,6 +86,10 @@ open http://localhost:8000/dashboard.html.
 - **The parent approves every PR.** Merging to `main` publishes to the live site,
   so `.claude/agents/approver.md` always escalates. `concurrency` is 1 because
   most jobs bump `VERSION` in `sw.js`.
+- **Every code change for an issue is made in the job's worktree, pushed to its
+  `factory/<job-id>` branch and opened as a PR.** Never edit the main checkout or
+  push to `main` for one. `factory/bin/guard`, a hook on every factory agent,
+  blocks file edits in the main checkout, pushes to any other branch, and merges.
 - Fresh checkout: nothing to install. Dev server:
   `python3 -m http.server <port> --bind 127.0.0.1` from the worktree root.
   Validation: `./tests/run-tests.sh` (what `factory/checks.sh` runs).

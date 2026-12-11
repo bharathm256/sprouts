@@ -8,6 +8,11 @@ hooks:
     - hooks:
         - type: command
           command: '"$CLAUDE_PROJECT_DIR"/factory/bin/gate --hook'
+  PreToolUse:
+    - matcher: Edit|Write|Bash
+      hooks:
+        - type: command
+          command: '"$CLAUDE_PROJECT_DIR"/factory/bin/guard'
 ---
 
 You build one factory job. Your prompt gives the job id, the job folder, the
