@@ -50,6 +50,27 @@
       if (!S.today.goalHit && S.today.n >= S.settings.goal) { S.today.goalHit = true; return true; }
       return false;
     },
+    // shop: seasonal items can only be bought from the season's first to last day (device date, any year)
+    onSale: (item, now) => {
+      const se = item.season && NS.SHOP_SEASONS[item.season];
+      if (!item.season) return true;
+      if (!se) return false;
+      const md = dayKey(now).slice(5);
+      return md >= se.from && md <= se.to;
+    },
+    canBuy: (S, item, now) => L.onSale(item, now) && S.coins >= item.price && !(item.cat !== 'perk' && S.owned[item.id]),
+    // sorts shop items into sections: christmas (seasonal, on sale, not owned), avatar, garden, perk, mine (owned avatar/garden)
+    shopSections: (S, now) => {
+      const r = { christmas: [], avatar: [], garden: [], perk: [], mine: [] };
+      NS.SHOP_ITEMS.forEach(x => {
+        if (x.cat === 'perk') r.perk.push(x);
+        else if (S.owned[x.id]) r.mine.push(x);
+        else if (!L.onSale(x, now)) return;
+        else if (x.season) r.christmas.push(x);
+        else r[x.cat].push(x);
+      });
+      return r;
+    },
     streakShown: (S, now) => (S.streak.last === dayKey(now) || S.streak.last === dayKey(now - DAY) ? S.streak.days : 0)
   };
 })();

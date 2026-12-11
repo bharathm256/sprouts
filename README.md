@@ -24,7 +24,7 @@ has no accounts or ads, and keeps everything on the tablet (plus your own Google
 ./tests/run-tests.sh
 ```
 This checks every skill at every level (thousands of generated questions), the mistake detective,
-story problems, spelling word lists (well-formed, no answer showing on screen, believable wrong choices), scoring, streaks, wilting, journeys (stars, unlocking, releasing new stages), no repeated words, avatar drawings, worksheets (codes, repeatable questions, marking, which day gets the credit) and backup/restore. It should finish with **All 158 tests passed**.
+story problems, spelling word lists (well-formed, no answer showing on screen, believable wrong choices), scoring, streaks, wilting, journeys (stars, unlocking, releasing new stages), no repeated words, avatar drawings, worksheets (codes, repeatable questions, marking, which day gets the credit) and backup/restore. It should finish with **All 161 tests passed**.
 You can also open `tests/tests.html` in any browser.
 
 ## 2. Try it on the Mac
@@ -64,7 +64,7 @@ This is perfect for testing, but it only works while the Mac is serving it, and 
 | Get 5 right in a row | +20 bonus coins |
 | Finish all stages of a skill | "Skill complete!", +50 coins, full flower in the garden |
 | Reach today's goal | "Daily goal done! +25 coins" |
-| Shop | Each avatar item shows your avatar wearing it. Buying puts it on; *Wear it* switches back later |
+| Shop | Each avatar item shows your avatar wearing it. Buying puts it on; *Wear it* switches back later. In December a *Christmas specials* section appears (gone on 1 January); bought things move to *My things* |
 | My avatar | Change skin, hair, hair colour, shirt; pick from your wardrobe; *Strike a pose!* |
 | Lock button (top right) | Create a PIN, then edit name, friends, pet, interests, grade, goal, wilt days |
 | Story problems after setting interests | Questions use the child's name, friends, pet and interests |

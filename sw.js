@@ -1,5 +1,5 @@
 /* Offline support. After changing ANY file, bump VERSION so tablets pick up the new copy. */
-const VERSION = 'sprouts-v15';
+const VERSION = 'sprouts-v16';
 const FILES = [
   './', 'index.html', 'privacy.html', 'manifest.webmanifest', 'css/app.css',
   'js/core.js', 'data/curriculum.js', 'data/word-problems.js', 'data/spelling.js', 'js/generators.js', 'js/spelling.js', 'js/subjects.js', 'data/journey.js', 'data/shop.js', 'js/journey.js', 'js/avatar.js', 'js/detective.js',

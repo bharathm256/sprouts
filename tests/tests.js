@@ -197,6 +197,34 @@
   test('mastery: 0 to 100 takes 12 right answers in a row', () => { let s = 0, n = 0; while (s < 100) { s = LG.gain(s, true); n++; } eq(n, 12); });
   test('mastery stays between 0 and 100', () => { eq(LG.loss(2), 0); eq(LG.gain(99, true), 100); eq(LG.gain(99, false), 100); });
   test('mastery: second-try answers earn about half', () => ok(LG.gain(0, false) - 0 === 7));
+  const shopItem = id => NS.SHOP_ITEMS.find(x => x.id === id), clockAt = (y, m, d, h, mi, se) => new Date(y, m - 1, d, h, mi, se).getTime();
+  test('shop: Christmas items are on sale 1 to 31 December only, in any year', () => {
+    [2026, 2031].forEach(y => ['santa', 'antlers', 'candycane'].forEach(id => {
+      ok(!LG.onSale(shopItem(id), clockAt(y, 11, 30, 23, 59, 59)), id + ' 30 Nov'); ok(LG.onSale(shopItem(id), clockAt(y, 12, 1, 0, 0, 0)), id + ' 1 Dec');
+      ok(LG.onSale(shopItem(id), clockAt(y, 12, 31, 23, 59, 59)), id + ' 31 Dec'); ok(!LG.onSale(shopItem(id), clockAt(y + 1, 1, 1, 0, 0, 0)), id + ' 1 Jan');
+    }));
+    [clockAt(2026, 7, 4, 12, 0, 0), clockAt(2026, 1, 1, 0, 0, 0)].forEach(t => ['party', 'hint', 'pond'].forEach(id => ok(LG.onSale(shopItem(id), t), id)));
+  });
+  test('shop: can-buy needs the season, enough coins, and not already owning an avatar or garden item', () => {
+    const S = NS.store.fresh(), dec = clockAt(2026, 12, 10, 9, 0, 0), jul = clockAt(2026, 7, 10, 9, 0, 0);
+    S.coins = 500; ok(LG.canBuy(S, shopItem('santa'), dec)); ok(!LG.canBuy(S, shopItem('santa'), jul), 'out of season');
+    S.coins = 99; ok(!LG.canBuy(S, shopItem('santa'), dec), 'short of coins'); ok(LG.canBuy(S, shopItem('candycane'), dec));
+    S.coins = 500; S.owned.santa = 1; S.owned.pond = 1; ok(!LG.canBuy(S, shopItem('santa'), dec), 'owned hat'); ok(!LG.canBuy(S, shopItem('pond'), jul), 'owned garden');
+    S.perks.hint = 5; ok(LG.canBuy(S, shopItem('hint'), jul), 'perks repeat');
+  });
+  test('shop: sections follow the season and what is owned', () => {
+    const S = NS.store.fresh(), dec = clockAt(2026, 12, 10, 9, 0, 0), jan = clockAt(2027, 1, 1, 0, 0, 0), ids = l => l.map(x => x.id).join(',');
+    let P = LG.shopSections(S, dec);
+    eq(ids(P.christmas), 'santa,antlers,candycane'); ok(!P.avatar.some(x => x.season) && !P.garden.some(x => x.season)); eq(P.mine.length, 0);
+    P = LG.shopSections(S, jan); eq(P.christmas.length, 0); ok(![].concat(P.avatar, P.garden, P.perk, P.mine).some(x => x.season), 'hidden out of season');
+    S.owned.santa = 1; S.owned.party = 1;
+    [dec, jan].forEach(t => {
+      P = LG.shopSections(S, t); eq(ids(P.mine), 'party,santa');
+      ok(![].concat(P.christmas, P.avatar, P.garden).some(x => S.owned[x.id]), 'owned not for sale');
+      eq(ids(P.perk), 'hint,skip,dbl');
+    });
+    eq(ids(LG.shopSections(S, dec).christmas), 'antlers,candycane');
+  });
   test('levels follow mastery', () => { eq(LG.level(0), 1); eq(LG.level(19), 1); eq(LG.level(20), 2); eq(LG.level(85), 5); eq(LG.level(100), 5); });
   test('coins: base, second try, double, 5-in-a-row bonus', () => { eq(LG.coins(1, true, 1, false), 7); eq(LG.coins(1, false, 0, false), 4); eq(LG.coins(1, true, 1, true), 14); eq(LG.coins(1, true, 5, false), 27); });
 

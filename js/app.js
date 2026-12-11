@@ -159,18 +159,22 @@
 
   /* ---------- shop ---------- */
   function shop() {
-    const card = x => {
+    const card = (x, mine) => {
       const isAv = x.cat === 'avatar', own = x.cat !== 'perk' && S.owned[x.id];
       const have = x.id === 'dbl' ? ` Active for ${S.dblLeft} more.` : x.cat === 'perk' ? ` You have ${S.perks[x.id]}.` : '';
       const pic = isAv ? `<span class="tryon">${NS.avatar.svg(Object.assign({}, S.avatar, { [x.slot]: x.id }), 'happy', { size: 56 })}</span>` : (ICON[x.id] || '');
       const btn = !own ? `<button class="buy" data-buy="${x.id}" ${S.coins < x.price ? 'disabled' : ''}>${coin(16)} ${x.price}</button>`
         : isAv ? (S.avatar[x.slot] === x.id ? '<button class="back" disabled>Wearing it</button>' : `<button class="back" data-look="${x.slot}:${x.id}">Wear it</button>`)
         : '<button class="buy" disabled>Owned</button>';
-      return `<div class="item">${pic}<div><b class="disp" style="font-size:20px">${esc(x.name)}</b><p>${esc(x.desc)}${have}</p>${btn}</div></div>`;
+      const ltd = mine && x.season ? '<span class="tag wait">Limited edition</span><br>' : '';
+      return `<div class="item">${pic}<div>${ltd}<b class="disp" style="font-size:20px">${esc(x.name)}</b><p>${esc(x.desc)}${have}</p>${btn}</div></div>`;
     };
-    const sec = (cat, title) => `<h3 style="margin:18px 0 10px">${title}</h3><div class="shop">${SHOP.filter(x => x.cat === cat).map(card).join('')}</div>`;
+    const sec = (list, title, mine, note, cls) => `<h3 style="margin:18px 0 10px">${title}</h3>${note || ''}<div class="shop${cls || ''}">${list.map(x => card(x, mine)).join('')}</div>`;
+    const P = LG.shopSections(S, Date.now()), xm = NS.SHOP_SEASONS.christmas;
     $('view').innerHTML = `<div class="head" style="margin-top:0"><h2>Spend your coins</h2><span class="pill sunpill">${coin()} ${S.coins} coins</span></div>
-      ${sec('avatar', 'Dress up your avatar')}${sec('perk', 'Power-ups')}${sec('garden', 'Garden')}
+      ${P.christmas.length ? `<div class="xmas">${sec(P.christmas, xm.title, false, `<p class="soft" style="margin:-4px 0 10px"><b>${xm.note}</b></p>`)}</div>` : ''}
+      ${P.avatar.length ? sec(P.avatar, 'Dress up your avatar') : ''}${P.garden.length ? sec(P.garden, 'Garden') : ''}${P.perk.length ? sec(P.perk, 'Power-ups') : ''}
+      ${sec(P.mine, 'My things', true, P.mine.length ? '' : '<p class="soft" style="margin:-4px 0 10px">Things you buy will show up here.</p>')}
       <p class="soft" style="margin-top:18px">New items are coming soon. Keep growing!</p>`;
   }
 
@@ -633,11 +637,10 @@
     if ('water' in d) return startReview();
     if (d.buy) {
       const x = SHOP.find(i => i.id === d.buy);
-      if (S.coins >= x.price) {
-        S.coins -= x.price;
-        if (x.id === 'dbl') S.dblLeft += 5; else if (x.cat === 'perk') S.perks[x.id]++; else { S.owned[x.id] = 1; if (x.cat === 'avatar') S.avatar[x.slot] = x.id; }
-        save(); NS.fx.sound('coin'); toast(`Bought ${esc(x.name)}!`); render();
-      }
+      if (!LG.canBuy(S, x, Date.now())) { if (!LG.onSale(x, Date.now())) toast('Sorry, this Christmas special has finished.'); return render(); }
+      S.coins -= x.price;
+      if (x.id === 'dbl') S.dblLeft += 5; else if (x.cat === 'perk') S.perks[x.id]++; else { S.owned[x.id] = 1; if (x.cat === 'avatar') S.avatar[x.slot] = x.id; }
+      save(); NS.fx.sound('coin'); toast(`Bought ${esc(x.name)}!`); render();
       return;
     }
     // parent corner
