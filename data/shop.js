@@ -3,6 +3,8 @@
     cat    perk (power-ups), avatar (things to wear), garden (garden decorations)
     slot   for avatar items: hat, glasses, outfit or extra (something to hold)
     price  in coins
+    season optional: the name of a limited-time season in NS.SHOP_SEASONS below. The item can only be BOUGHT
+           from the season's first to last day (every year, by the device's date). Owned items stay usable all year.
   New avatar items also need a drawing in js/avatar.js (see ITEMS there).
 */
 NS.SHOP_ITEMS = [
@@ -21,8 +23,17 @@ NS.SHOP_ITEMS = [
   { id: 'cape', cat: 'avatar', slot: 'outfit', name: 'Super cape', desc: 'Learning superhero!', price: 200 },
 
   { id: 'fly', cat: 'garden', name: 'Butterflies', desc: 'They flutter over your garden.', price: 100 },
-  { id: 'pond', cat: 'garden', name: 'Lily pond', desc: 'A little pond for your garden.', price: 150 }
+  { id: 'pond', cat: 'garden', name: 'Lily pond', desc: 'A little pond for your garden.', price: 150 },
+
+  { id: 'santa', cat: 'avatar', slot: 'hat', name: 'Santa hat', desc: 'Ho ho ho! Merry Christmas!', price: 100, season: 'christmas' },
+  { id: 'antlers', cat: 'avatar', slot: 'hat', name: 'Reindeer antlers', desc: 'Dash away like Rudolph.', price: 120, season: 'christmas' },
+  { id: 'candycane', cat: 'avatar', slot: 'extra', name: 'Candy cane', desc: 'Sweet red and white stripes.', price: 60, season: 'christmas' }
 ];
+
+// Limited-time seasons: first and last day as MM-DD (both included), every year
+NS.SHOP_SEASONS = {
+  christmas: { from: '12-01', to: '12-31', title: 'Christmas specials', note: 'Only here until 31 December' }
+};
 
 // Free choices for building the avatar
 NS.AVATAR_BASICS = {
