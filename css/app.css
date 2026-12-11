@@ -387,18 +387,19 @@ th{font-size:13px;color:var(--soft)}
 
 /* Christmas tree behind everything: shown only in the skin and not on My garden */
 #xtree{display:none}
-[data-skin="christmas"]:not([data-tab="garden"]) #xtree{display:block;position:fixed;right:0;bottom:0;z-index:-1;pointer-events:none;width:min(58.9vh,45vw);aspect-ratio:480/570}
+[data-skin="christmas"]:not([data-tab="garden"]) #xtree{display:block;position:fixed;right:0;bottom:0;z-index:-1;pointer-events:none;width:min(58.9vh,45vw);height:min(69.9vh,53.4vw)}
 #xtree svg{position:absolute;left:0;top:0;width:100%;height:100%}
 #xtree .xl{animation:xtree-glow 8s ease-in-out infinite}
 @keyframes xtree-glow{0%,45%,100%{opacity:1}58%,64%{opacity:.3}78%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#xtree .xl{animation:none}}
 @media print{#xtree{display:none!important}}
 /* text sitting on the page background gets a plain backing so the tree never hurts reading it */
-[data-skin="christmas"] :is(.streakline,.jlab,.jhead,.head>h2,.view>h2,.view>h3,.view>p,.xmas h3,.xmas .soft,.welcome :is(h1,label,.lbl,p)){background:var(--bg);border-radius:10px;box-shadow:0 0 0 4px var(--bg)}
-[data-skin="christmas"] :is(.view>h2,.view>h3,.view>p,.xmas h3,.xmas .soft){width:fit-content}
-[data-skin="christmas"] .perk:disabled{opacity:1;background:#fff0e0;color:#5d7186}
-[data-skin="christmas"] .subj.off{opacity:1;color:var(--soft)}
+[data-skin="christmas"] .streakline,[data-skin="christmas"] .jlab,[data-skin="christmas"] .jhead,[data-skin="christmas"] .head>h2,[data-skin="christmas"] .view>h2,[data-skin="christmas"] .view>h3,[data-skin="christmas"] .view>p,[data-skin="christmas"] .xmas h3,[data-skin="christmas"] .xmas .soft,[data-skin="christmas"] .welcome h1,[data-skin="christmas"] .welcome label,[data-skin="christmas"] .welcome .lbl{background:var(--bg);border-radius:10px;box-shadow:0 0 0 4px var(--bg)}
+[data-skin="christmas"] .view>h2,[data-skin="christmas"] .view>h3,[data-skin="christmas"] .view>p,[data-skin="christmas"] .xmas h3,[data-skin="christmas"] .xmas .soft,[data-skin="christmas"] .welcome h1,[data-skin="christmas"] .welcome label,[data-skin="christmas"] .welcome .lbl,[data-skin="christmas"] .welcome p{width:fit-content}
+[data-skin="christmas"] .welcome p{background:var(--bg);border-radius:10px;max-width:340px;margin-inline:auto}
+[data-skin="christmas"] .welcome h1{margin-inline:auto}
+/* disabled controls keep their faded look as solid colours (original colour blended over the page colour) */
+[data-skin="christmas"] .perk:disabled{opacity:1;background:#fff1db;color:#969aa4}
+[data-skin="christmas"] .subj.off{opacity:1;background:#fff8f7;color:#7e8694}
 [data-skin="christmas"] .jnode.soon .jbtn{background:var(--bg)}
 [data-skin="christmas"] .streakline{width:fit-content;margin-inline:auto;padding:0 8px}
-[data-skin="christmas"] .welcome :is(h1,label,.lbl,p){width:fit-content}
-[data-skin="christmas"] .welcome :is(h1,p){margin-inline:auto}
