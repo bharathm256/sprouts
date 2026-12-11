@@ -389,10 +389,8 @@ th{font-size:13px;color:var(--soft)}
 #xtree{display:none}
 [data-skin="christmas"]:not([data-tab="garden"]) #xtree{display:block;position:fixed;right:0;bottom:0;z-index:-1;pointer-events:none;width:min(58.9vh,45vw);aspect-ratio:480/570}
 #xtree svg{position:absolute;left:0;top:0;width:100%;height:100%}
-#xtree .xl{animation:xtree-glow 4s ease-in-out infinite}
-#xtree .xl2{animation-duration:5s;animation-delay:-1.7s}
-#xtree .xl3{animation-duration:3.6s;animation-delay:-2.6s}
-@keyframes xtree-glow{50%{opacity:.4}}
+#xtree .xl{animation:xtree-glow 8s ease-in-out infinite}
+@keyframes xtree-glow{0%,45%,100%{opacity:1}58%,64%{opacity:.3}78%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#xtree .xl{animation:none}}
 @media print{#xtree{display:none!important}}
 /* text sitting on the page background gets a plain backing so the tree never hurts reading it */
