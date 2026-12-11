@@ -394,12 +394,17 @@ th{font-size:13px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){#xtree .xl{animation:none}}
 @media print{#xtree{display:none!important}}
 /* text sitting on the page background gets a plain backing so the tree never hurts reading it */
-[data-skin="christmas"] .streakline,[data-skin="christmas"] .jlab,[data-skin="christmas"] .jhead,[data-skin="christmas"] .head>h2,[data-skin="christmas"] .view>h2,[data-skin="christmas"] .view>h3,[data-skin="christmas"] .view>p,[data-skin="christmas"] .xmas h3,[data-skin="christmas"] .xmas .soft,[data-skin="christmas"] .welcome h1,[data-skin="christmas"] .welcome label,[data-skin="christmas"] .welcome .lbl{background:var(--bg);border-radius:10px;box-shadow:0 0 0 4px var(--bg)}
-[data-skin="christmas"] .view>h2,[data-skin="christmas"] .view>h3,[data-skin="christmas"] .view>p,[data-skin="christmas"] .xmas h3,[data-skin="christmas"] .xmas .soft,[data-skin="christmas"] .welcome h1,[data-skin="christmas"] .welcome label,[data-skin="christmas"] .welcome .lbl,[data-skin="christmas"] .welcome p{width:fit-content}
-[data-skin="christmas"] .welcome p{background:var(--bg);border-radius:10px;max-width:340px;margin-inline:auto}
-[data-skin="christmas"] .welcome h1{margin-inline:auto}
-/* disabled controls keep their faded look as solid colours (original colour blended over the page colour) */
+[data-skin="christmas"] .jlab,[data-skin="christmas"] .jhead,[data-skin="christmas"] .head>h2,[data-skin="christmas"] .welcome h1{background:var(--bg);border-radius:10px;box-shadow:0 0 0 4px var(--bg)}
+/* backings that only cover the text's side of a wide block (no size or position change) */
+[data-skin="christmas"] .view>h2,[data-skin="christmas"] .view>h3,[data-skin="christmas"] .xmas h3,[data-skin="christmas"] .welcome label,[data-skin="christmas"] .welcome .lbl{background:linear-gradient(var(--bg),var(--bg)) left top/14em 100% no-repeat}
+[data-skin="christmas"] .view>p,[data-skin="christmas"] .xmas .soft{background:linear-gradient(var(--bg),var(--bg)) left top/34em 100% no-repeat}
+[data-skin="christmas"] .streakline{background:linear-gradient(var(--bg),var(--bg)) center top/15em 100% no-repeat}
+[data-skin="christmas"] .welcome p{background:linear-gradient(var(--bg),var(--bg)) center top/36em 100% no-repeat}
+[data-skin="christmas"] .welcome p:last-child{background-size:9em 100%}
+/* disabled controls keep their faded look as solid colours: the original colour at 45% (55% for .subj.off) over the page colour #fff0ee */
 [data-skin="christmas"] .perk:disabled{opacity:1;background:#fff1db;color:#969aa4}
-[data-skin="christmas"] .subj.off{opacity:1;background:#fff8f7;color:#7e8694}
+[data-skin="christmas"] .subj.off{opacity:1;background:#fff8f7;color:#7e8694;border-color:#f7d8d7}
+[data-skin="christmas"] .subj.off small{color:#a2a9b5}
 [data-skin="christmas"] .jnode.soon .jbtn{background:var(--bg)}
-[data-skin="christmas"] .streakline{width:fit-content;margin-inline:auto;padding:0 8px}
+/* Welcome only, on tablets held sideways: a smaller tree so it stays clear of the footnote */
+@media(max-width:1100px) and (orientation:landscape){[data-skin="christmas"][data-tab="welcome"] #xtree{width:min(42.1vh,45vw);height:min(50vh,53.4vw)}}
