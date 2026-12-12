@@ -615,9 +615,13 @@
     document.body.appendChild(e);
   }
   function go(t) { tab = t; pmsg = ''; render(); window.scrollTo(0, 0); }
+  let santaLook = '';
   function render() {
     const skin = LG.skin(NS.SKINS, Date.now());
     if (skin) document.documentElement.dataset.skin = skin; else delete document.documentElement.dataset.skin;
+    // Santa scene: redrawn only when the look changes, so the gift animation keeps going
+    const want = skin === 'christmas' ? JSON.stringify(S.avatar) : '';
+    if (want !== santaLook) { santaLook = want; $('xsanta').innerHTML = want ? NS.avatar.santa(S.avatar) : ''; }
     document.documentElement.dataset.tab = tab;
     top(); ({ welcome, learn, garden, shop, practice, parent, journey, stagedone, avatar: avatarView })[tab]();
   }
