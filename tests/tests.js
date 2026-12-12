@@ -453,7 +453,7 @@
   });
   test('avatar: Santa scene wears the given look and copes with no look', () => {
     const out = NS.avatar.santa({ shirt: '#12ab34', hat: 'crown' });
-    ok(out.includes('<svg') && out.includes('#12ab34') && out.includes('#ffc21a') && out.includes('#c98d00'), 'look');
+    ok(out.includes('<svg') && out.includes('#12ab34') && out.includes(NS.avatar.ITEMS.crown()) && !NS.avatar.santa({ hat: '' }).includes(NS.avatar.ITEMS.crown()), 'look');
     [undefined, {}].forEach(l => { const d = NS.avatar.santa(l); ok(d.includes('<svg') && d.includes(NS.avatar.DEFAULT.shirt) && !/undefined|NaN/.test(d), 'default'); });
   });
   test('saving: avatar and recent questions survive a reload', () => {

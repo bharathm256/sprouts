@@ -397,7 +397,7 @@ th{font-size:13px;color:var(--soft)}
 #xsanta{display:none}
 [data-skin="christmas"]:not([data-tab="garden"]) #xsanta{display:block;position:fixed;left:0;bottom:0;z-index:-1;pointer-events:none;width:min(48vh,35vw);height:min(35.2vh,25.7vw)}
 #xsanta svg.xsa{position:absolute;left:0;top:0;width:100%;height:100%}
-#xsanta .xsa-gift{transform:translate(40px,-6px)}
+#xsanta .xsa-gift{transform:translate(-8px,4px)}
 #xsanta .xsa-yy{opacity:0}
 @media(prefers-reduced-motion:no-preference){
 #xsanta .xsa-gift{animation:xsa-gift 8s ease-in-out infinite}
