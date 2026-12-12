@@ -28,7 +28,7 @@ Everything hangs off one global `NS`. Scripts load in this order (`index.html`, 
 | `data/journey.js` | **20 stages** per skill (4 per difficulty level), `layout: 2` |
 | `data/shop.js` | shop items (perk / avatar / garden) + avatar colour options |
 | `js/journey.js` | journey rules (stars, unlock, **one new stage per skill per day** via `rec.pd`), `restartAll`, migrations, `pickFresh`/`remember` (no repeats) |
-| `js/avatar.js` | SVG kid avatar, moods `happy/yay/sad/cheer`, item drawings (`ITEMS`) |
+| `js/avatar.js` | SVG kid avatar, moods `happy/yay/sad/cheer`, item drawings (`ITEMS`), `NS.avatar.santa` (Christmas scene) |
 | `js/detective.js` | mistake detective: `NS.diag` (math), `NS.diagWord` (spelling), `NS.diagAny` |
 | `js/visuals.js` | "Show me" pictures (number line, base-ten blocks, ten frame, coins, word tiles…) |
 | `data/skins.js` | seasonal skins (`NS.SKINS`: id, `MM-DD` start/end, on/off); `NS.logic.skin` picks one by the tablet's date |
@@ -51,7 +51,7 @@ Key product rules (decided with the user):
 - **Worksheets:** each chosen skill prints **all questions of its next stage**; entering answers plays that stage
   (paper = 2 points per right answer), respecting one-new-stage-per-day. Old (non-stage) codes still work as practice.
 - **Avatar** reacts on every question (jump on right; sad then "You can do it!" on wrong). Shop items are worn by the avatar.
-- **Seasonal skins:** `data/skins.js` lists skins by `MM-DD` range; `render()` sets `data-skin` on `<html>` from the tablet's date and the look is CSS in `app.css` under `[data-skin="…"]`. Right/wrong/button colours and worksheets never change with a skin. Nothing is saved. The Christmas skin has a large background tree (`#xtree` in `index.html`, fixed bottom-right, behind everything, hidden on My garden via `data-tab` set in `render()`); any new text placed directly on the page background must stay readable over it (give it a solid page-coloured backing under `[data-skin="christmas"]`).
+- **Seasonal skins:** `data/skins.js` lists skins by `MM-DD` range; `render()` sets `data-skin` on `<html>` from the tablet's date and the look is CSS in `app.css` under `[data-skin="…"]`. Right/wrong/button colours and worksheets never change with a skin. Nothing is saved. The Christmas skin has a large background tree (`#xtree` in `index.html`, fixed bottom-right, behind everything, hidden on My garden via `data-tab` set in `render()`) and a Santa scene (`#xsanta`, fixed bottom-left, filled by `render()` from `NS.avatar.santa(S.avatar)`, same layering, hidden on My garden and in print); any new text placed directly on the page background must stay readable over it (give it a solid page-coloured backing under `[data-skin="christmas"]`).
 - **Shop seasons:** items with `season` (Christmas, 1–31 Dec, device date, `NS.SHOP_SEASONS`) can only be *bought* in season;
   owned ones stay usable all year and live under "My things". Season never affects wearing or the garden.
 - **Backup** (Parent corner) contains everything (progress, avatar, items, coins, settings, PIN). Verified.
@@ -70,7 +70,7 @@ Key product rules (decided with the user):
 
 ## Testing
 - `./tests/run-tests.sh` – runs `tests/tests.js` with macOS's built-in JavaScript engine (`osascript -l JavaScript`).
-  **Mac only.** On other systems open `tests/tests.html` in a browser. Expect **All 161 tests passed**.
+  **Mac only.** On other systems open `tests/tests.html` in a browser. Expect **All 162 tests passed**.
 - Tests cover generators (thousands of questions per skill/level), detective cases, spelling lists, no-repeat rules,
   journeys (stars/unlock/daily rule/migrations/restart), avatar drawings, shop data, worksheets (codes, determinism,
   printing every stage), saving/backup. `js/app.js` (DOM) has no unit tests.

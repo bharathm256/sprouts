@@ -393,6 +393,22 @@ th{font-size:13px;color:var(--soft)}
 @keyframes xtree-glow{0%,45%,100%{opacity:1}58%,64%{opacity:.3}78%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#xtree .xl{animation:none}}
 @media print{#xtree{display:none!important}}
+/* Santa scene behind everything, bottom-left: shown only in the skin and not on My garden. The gift loops about every 8s */
+#xsanta{display:none}
+[data-skin="christmas"]:not([data-tab="garden"]) #xsanta{display:block;position:fixed;left:0;bottom:0;z-index:-1;pointer-events:none;width:min(48vh,35vw);height:min(35.2vh,25.7vw)}
+#xsanta svg.xsa{position:absolute;left:0;top:0;width:100%;height:100%}
+#xsanta .xsa-gift{transform:translate(40px,-6px)}
+#xsanta .xsa-yy{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+#xsanta .xsa-gift{animation:xsa-gift 8s ease-in-out infinite}
+#xsanta .xsa-hp{animation:xsa-hp 8s ease-in-out infinite}
+#xsanta .xsa-yy{animation:xsa-yy 8s ease-in-out infinite}
+}
+@keyframes xsa-gift{0%{transform:translate(0,0);opacity:0}8%{transform:translate(0,-6px);opacity:1}30%{transform:translate(38px,-34px)}55%{transform:translate(74px,-14px);opacity:1}62%{transform:translate(74px,-14px);opacity:0}100%{transform:translate(0,0);opacity:0}}
+@keyframes xsa-hp{0%,54%{opacity:1}60%,84%{opacity:0}90%,100%{opacity:1}}
+@keyframes xsa-yy{0%,54%{opacity:0}60%,84%{opacity:1}90%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#xsanta .xsa-gift,#xsanta .xsa-hp,#xsanta .xsa-yy{animation:none}}
+@media print{#xsanta{display:none!important}}
 /* text sitting on the page background gets a plain backing so the tree never hurts reading it */
 [data-skin="christmas"] .jlab,[data-skin="christmas"] .jhead,[data-skin="christmas"] .head>h2,[data-skin="christmas"] .welcome h1{background:var(--bg);border-radius:10px;box-shadow:0 0 0 4px var(--bg)}
 /* backings that only cover the text's side of a wide block (no size or position change) */
@@ -408,3 +424,4 @@ th{font-size:13px;color:var(--soft)}
 [data-skin="christmas"] .jnode.soon .jbtn{background:var(--bg)}
 /* Welcome only, on tablets held sideways: a smaller tree so it stays clear of the footnote */
 @media(max-width:1100px) and (orientation:landscape){[data-skin="christmas"][data-tab="welcome"] #xtree{width:min(42.1vh,45vw);height:min(50vh,53.4vw)}}
+@media(max-width:1100px) and (orientation:landscape){[data-skin="christmas"][data-tab="welcome"] #xsanta{width:min(36vh,35vw);height:min(26.4vh,25.7vw)}}

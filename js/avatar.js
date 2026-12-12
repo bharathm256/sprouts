@@ -87,5 +87,27 @@
     return `<svg class="av" width="${size}" height="${h}" viewBox="${vb}" role="img" aria-label="Avatar">${body}</svg>`;
   }
 
-  NS.avatar = { DEFAULT, ITEMS, svg, has: id => !!ITEMS[id] };
+  // Santa scene for the Christmas skin: Santa with his sack, a present travelling to the kid's avatar (animated in app.css)
+  function santa(look) {
+    const at = mood => svg(look, mood, { size: 90 }).replace('<svg class="av"', '<svg class="av" x="195" y="93"');
+    return `<svg class="xsa" viewBox="0 0 300 220" aria-hidden="true">
+      <g>
+        <ellipse cx="62" cy="216" rx="46" ry="4" fill="rgba(0,0,0,.12)"/>
+        <rect x="40" y="204" width="22" height="12" rx="5" fill="${INK}"/><rect x="66" y="204" width="22" height="12" rx="5" fill="${INK}"/>
+        <path d="M122 218Q100 170 118 158L148 158Q172 170 156 218Z" fill="#9c6b3a"/><path d="M118 158Q133 150 148 158" stroke="#6b4423" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M104 198Q132 208 154 198" stroke="#7d5229" stroke-width="2" fill="none"/>
+        <rect x="30" y="118" width="68" height="92" rx="24" fill="#d32f2f"/><rect x="30" y="198" width="68" height="12" rx="6" fill="#fff"/>
+        <rect x="30" y="162" width="68" height="10" fill="${INK}"/><rect x="56" y="160" width="16" height="14" rx="3" fill="#ffc21a" stroke="#c98d00" stroke-width="1.5"/>
+        <path d="M92 134Q112 146 124 160" stroke="#d32f2f" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="125" cy="161" r="7" fill="#fff"/>
+        <circle cx="64" cy="98" r="20" fill="#ffd7b5"/>
+        <path d="M44 100Q46 140 64 146Q82 140 84 100Q74 112 64 106Q54 112 44 100Z" fill="#fff"/>
+        <circle cx="56" cy="92" r="2.4" fill="${INK}"/><circle cx="72" cy="92" r="2.4" fill="${INK}"/><circle cx="64" cy="99" r="4" fill="#ff8f7a"/>
+        <path d="M54 107Q64 112 74 107" stroke="#e8e8e8" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M59 117Q64 121 69 117" stroke="#c62828" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M44 90Q46 54 76 56Q84 58 86 90Z" fill="#d32f2f"/><path d="M76 56Q92 56 94 72Q88 64 80 64Z" fill="#d32f2f"/><circle cx="94" cy="74" r="7" fill="#fff"/><rect x="41" y="84" width="46" height="11" rx="5.5" fill="#fff"/>
+      </g>
+      <g class="xsa-hp">${at('happy')}</g><g class="xsa-yy">${at('yay')}</g>
+      <g transform="translate(138 160)"><g class="xsa-gift"><rect x="-8" y="-16" width="16" height="16" rx="2" fill="#2f9e5b"/><rect x="-2" y="-16" width="4" height="16" fill="#ffc21a"/><rect x="-8" y="-10" width="16" height="4" fill="#ffc21a"/><path d="M0 -16Q-9 -26 -4 -19ZM0 -16Q9 -26 4 -19Z" fill="#ffc21a" stroke="#c98d00" stroke-width="1.5" stroke-linejoin="round"/></g></g>
+    </svg>`;
+  }
+
+  NS.avatar = { DEFAULT, ITEMS, svg, santa, has: id => !!ITEMS[id] };
 })();
