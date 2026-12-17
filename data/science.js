@@ -10,7 +10,8 @@ NS.SCIENCE_CURRICULUM = [
   { id: 'K', name: 'Kindergarten', skills: [
     { id: 'sci-k-animals', name: 'Animals', gen: 'sci', std: 'K-LS1-1', p: { topic: 'animals' } },
     { id: 'sci-k-living', name: 'Living things', gen: 'sci', std: 'K-LS1-1', p: { topic: 'living' } },
-    { id: 'sci-k-plants', name: 'Plants', gen: 'sci', std: 'K-LS1-1', p: { topic: 'plants' } }
+    { id: 'sci-k-plants', name: 'Plants', gen: 'sci', std: 'K-LS1-1', p: { topic: 'plants' } },
+    { id: 'sci-k-senses', name: 'Five senses and my body', gen: 'sci', std: 'K-LS1-1', p: { topic: 'senses' } }
   ] }
 ];
 
@@ -230,5 +231,103 @@ NS.SCIENCE = {
       fruit: 'Fruits are sweet and grow from flowers.', vegetable: 'Vegetables are leaves, stems, roots and seeds we eat with a meal.',
       seed: 'Seeds grow inside fruits and pods, and some are good to eat.', root: 'Look for the one that grows under the soil.'
     }
+  }
+};
+
+/*
+  FIVE SENSES AND MY BODY (NGSS K-LS1-1). Built into questions by the "senses" topic in js/science.js. Emoji are Unicode 12 or older (never 🪥 🫁 🫀 🪶 🪨).
+  Level 1, body parts.
+    body:    id|emoji|a fact about it. "Tap the <id>." for each line, so the id is the word the picture shows (eyes, ear).
+    bodyQs:  id|question.   "Which part do you walk with?"
+  Level 2, which sense.
+    senses:  id|body part|emoji|what that body part does (no full stop).   The emoji is the body part, because no emoji shows a sense.
+    senseQs: body|part id|question (the choices are body parts)   or   sense|sense id|question (the choices are senses). Never mixed in one question.
+  Level 3, describing words.
+    feelPairs: the opposite words. feel: id|emoji|the thing as a phrase|its describing words (one from each pair at most).
+               "Which one is loud?" has the loud thing right and wrong choices from the opposite word's things.
+  Level 4, which two senses.
+    twoQs:   id|question|the two senses used|senses that play no part|fact. Every wrong pair holds a sense that plays no part.
+             A pair's id is its two sense words joined in the order of senseOrder (smelltaste); the app shows "smell and taste".
+  Level 5, healthy and safe.
+    safe:    id|emoji|a true line about it.  safeQs: right id|question|wrong ids (all clearly wrong for that question).
+  alike: pictures that look alike never share one question.   clues: the clue half of each detective tip.
+*/
+NS.SCIENCE.senses = {
+  body: [
+    'eyes|👀|You see with your eyes.', 'ear|👂|You hear with your ear.', 'nose|👃|You smell with your nose.', 'mouth|👄|You eat and talk with your mouth.',
+    'hands|🤲|You hold and clap with your hands.', 'tongue|👅|You taste with your tongue.', 'foot|🦶|You stand and walk on your foot.', 'teeth|🦷|You chew with your teeth.'
+  ],
+  bodyQs: [
+    'eyes|Which part do you see with?', 'ear|Which part do you hear with?', 'nose|Which part do you smell with?', 'mouth|Which part do you talk with?',
+    'hands|Which part do you clap with?', 'tongue|Which part do you taste with?', 'foot|Which part do you kick a ball with?', 'foot|Which part do you walk with?',
+    'teeth|Which part do you chew with?', 'teeth|Which part do you brush every morning and night?'
+  ],
+  senseOrder: ['see', 'hear', 'smell', 'taste', 'touch'],
+  senses: [
+    'see|eyes|👀|Your eyes see things', 'hear|ears|👂|Your ears hear sounds', 'smell|nose|👃|Your nose smells things',
+    'taste|tongue|👅|Your tongue tastes things', 'touch|hands|✋|Your hands feel things'
+  ],
+  senseQs: [
+    'body|eyes|What do you use to see a rainbow?', 'body|eyes|What do you use to look at a picture?', 'body|ears|What do you use to hear a bell?', 'body|ears|What do you use to listen to music?',
+    'body|nose|What do you use to smell a flower?', 'body|nose|What do you use to smell cookies baking?', 'body|tongue|What do you use to taste ice cream?', 'body|tongue|What do you use to taste a lemon?',
+    'body|hands|What do you use to feel a soft blanket?', 'body|hands|What do you use to feel if water is hot or cold?',
+    'sense|smell|Which sense tells you a flower smells nice?', 'sense|see|Which sense tells you a ball is red?', 'sense|hear|Which sense tells you a dog is barking?',
+    'sense|taste|Which sense tells you a lemon is sour?', 'sense|touch|Which sense tells you a blanket is soft?', 'sense|see|Which sense do you use to watch a movie?',
+    'sense|hear|Which sense do you use to listen to a song?', 'sense|smell|Which sense tells you bread is baking in the oven?', 'sense|taste|Which sense tells you candy is sweet?',
+    'sense|touch|Which sense tells you ice is cold?'
+  ],
+  feelPairs: [['loud', 'quiet'], ['hot', 'cold'], ['soft', 'rough'], ['sweet', 'sour']],
+  feel: [
+    'drum|🥁|a drum|loud', 'trumpet|🎺|a trumpet|loud', 'firetruck|🚒|a fire truck|loud', 'thunder|⛈️|thunder|loud', 'megaphone|📢|a megaphone|loud',
+    'mouse|🐭|a mouse|quiet', 'snail|🐌|a snail|quiet', 'whisper|🤫|a whisper|quiet', 'book|📖|a book|quiet', 'fish|🐟|a fish|quiet',
+    'fire|🔥|fire|hot', 'sun|☀️|the sun|hot', 'volcano|🌋|a volcano|hot', 'stew|🍲|a pot of stew|hot',
+    'ice|🧊|ice|cold', 'icecream|🍦|ice cream|cold,sweet', 'snowman|⛄|a snowman|cold', 'snowflake|❄️|a snowflake|cold',
+    'teddy|🧸|a teddy bear|soft', 'bunny|🐰|a bunny|soft', 'sock|🧦|a sock|soft', 'scarf|🧣|a scarf|soft', 'cloud|☁️|a cloud|soft',
+    'brick|🧱|a brick|rough', 'coconut|🥥|a coconut|rough', 'pineapple|🍍|a pineapple|rough', 'cactus|🌵|a cactus|rough',
+    'candy|🍬|candy|sweet', 'cake|🍰|cake|sweet', 'honey|🍯|honey|sweet', 'cookie|🍪|a cookie|sweet',
+    'lemon|🍋|a lemon|sour', 'pickle|🥒|a pickle|sour', 'greenapple|🍏|a green apple|sour'
+  ],
+  twoQs: [
+    'orange|You eat a juicy orange. Which two senses do you use the most?|taste,smell|hear|You taste the orange with your tongue and smell it with your nose.',
+    'firetruck|A fire truck goes by with its siren on. Which two senses tell you it is coming?|see,hear|taste,smell|You see the fire truck with your eyes and hear its siren with your ears.',
+    'puppy|You pet a fluffy puppy and watch its tail wag. Which two senses do you use?|see,touch|taste,smell|You see the puppy with your eyes and feel its fur with your hands.',
+    'popcorn|Popcorn is popping in the pot. Which two senses tell you it is ready?|hear,smell|taste,touch|You hear the popcorn pop with your ears and smell it with your nose.',
+    'kitten|A kitten purrs on your lap. Which two senses tell you it is happy?|hear,touch|taste,smell|You hear the purr with your ears and feel it with your hands.',
+    'icecream|You lick a cold ice cream cone. Which two senses do you use?|taste,touch|hear|You taste the ice cream with your tongue and feel how cold it is with your hands.',
+    'rose|You stop to look at a rose and sniff it. Which two senses do you use?|see,smell|hear,taste|You see the rose with your eyes and smell it with your nose.',
+    'strawberry|You look at a red strawberry and take a bite. Which two senses do you use?|see,taste|hear|You see the strawberry with your eyes and taste it with your tongue.',
+    'bread|You hold a warm loaf of bread and sniff it. Which two senses do you use?|smell,touch|hear|You feel the warm bread with your hands and smell it with your nose.',
+    'rain|Rain taps on the roof and you look out the window. Which two senses do you use?|see,hear|taste,smell|You see the rain with your eyes and hear it with your ears.',
+    'pizza|You take a bite of hot pizza. Which two senses do you use the most?|taste,smell|hear|You taste the pizza with your tongue and smell it with your nose.',
+    'drum|You tap a drum and feel it shake. Which two senses do you use?|hear,touch|taste,smell|You hear the drum with your ears and feel it shake with your hands.'
+  ],
+  safe: [
+    'soap|🧼|Soap and water wash dirt away.', 'bath|🛁|A bath gets you clean all over.', 'bed|🛌|You sleep in your bed at night to rest and grow.', 'sleep|😴|Sleep gives your body time to rest and grow.',
+    'moon|🌙|The moon comes out at night, when it is time for bed.', 'apple|🍎|An apple is a healthy snack.', 'carrot|🥕|A carrot is a healthy snack.',
+    'broccoli|🥦|Broccoli is a healthy snack.', 'banana|🍌|A banana is a healthy snack.', 'water|💧|Water is the best drink for your body.',
+    'fire|🔥|Fire is very hot, so never touch it.', 'tea|☕|Hot tea is only for grown-ups to carry.', 'soup|🍲|Hot soup needs to cool down before you eat it.',
+    'hat|👒|A hat keeps the sun off your face.',
+    'ball|⚽|A ball is fun to play with.', 'teddy|🧸|A teddy bear is soft to hug.', 'book|📖|A book is fun to read.', 'shoe|👟|A shoe goes on your foot.',
+    'bike|🚲|A bike is fun to ride.', 'car|🚗|A car takes you places.', 'tv|📺|A TV is for watching shows.', 'game|🎮|A game is fun to play.', 'drum|🥁|A drum is loud.',
+    'sun|☀️|The sun is bright in the day.', 'rainbow|🌈|A rainbow shows up after rain.', 'flower|🌸|A flower smells nice.',
+    'candy|🍭|Candy is a sweet treat for once in a while.', 'donut|🍩|A donut is a sweet treat for once in a while.', 'fries|🍟|Fries are a salty treat for once in a while.',
+    'cookie|🍪|A cookie is a sweet treat for once in a while.', 'soda|🥤|Soda is a sugary drink.', 'cake|🍰|Cake is a treat for a birthday.',
+    'ice|🧊|Ice is cold.', 'icecream|🍦|Ice cream is cold.',
+    'gloves|🧤|Gloves keep your hands warm.', 'boots|🥾|Boots keep your feet dry.', 'scarf|🧣|A scarf keeps your neck warm.'
+  ],
+  safeQs: [
+    'soap|What do you use with water to wash your hands?|ball,book,teddy,shoe', 'soap|Your hands are dirty from playing outside. What helps get them clean?|book,teddy,bike',
+    'bath|What helps you get clean all over?|ball,bike,tv', 'bed|Where do you sleep at night?|bike,ball,car', 'sleep|What gives your body time to rest and grow?|tv,game,drum',
+    'moon|Which one tells you it is time for bed?|sun,rainbow,flower',
+    'apple|Which one is a healthy snack?|candy,donut,fries,cookie', 'carrot|Which one is a healthy snack to crunch on?|candy,donut,fries,cookie',
+    'broccoli|Which one is a healthy food to eat with dinner?|candy,donut,fries,cookie', 'banana|Which one is a healthy snack to peel and eat?|candy,donut,fries,cookie',
+    'water|What is the best drink when you are thirsty?|soda,cake,fries', 'water|What should you drink after running and playing?|soda,cake,cookie',
+    'fire|Which one should you never touch?|ball,teddy,flower,book', 'tea|Which hot drink is only for grown-ups to carry?|ball,teddy,ice',
+    'soup|Which one needs to cool down before you eat it?|icecream,apple,carrot', 'hat|What helps keep the sun off your face?|gloves,boots,scarf'
+  ],
+  alike: [['mouth', 'tongue', 'teeth']],
+  clues: {
+    sciBody: 'Look at each picture again.', sciSense: 'Think about which part of your body does the job.', sciFeel: 'Think about how it sounds, feels or tastes.',
+    sciTwoSenses: 'Think about what is happening.', sciSafe: 'Think about what keeps your body healthy and safe.'
   }
 };

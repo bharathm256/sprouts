@@ -539,9 +539,9 @@
   /* ---------- science ---------- */
   const SCI = ALL.find(x => x.id === 'sci-k-animals'), SC = NS.SCI, sciStages = lvl => JR.stages().filter(g => g.level === lvl);
   const asked = q => { const o = q.op; return o.kind === 'sciName' ? [q.a] : o.kind === 'sciFood' ? q.choices.filter(c => SC.has(o.who, 'f', c)) : q.choices.filter(c => SC.has(c, o.f, o.trait)); };
-  test('science: only grade K, with three skills, added last after math and spelling', () => {
+  test('science: only grade K, with four skills, added last after math and spelling', () => {
     eq(NS.SCIENCE_CURRICULUM.map(g => g.id).join(','), 'K'); eq(NS.SUBJECTS.map(x => x.id).join(','), 'math,spelling,science');
-    eq(ALL.length, 41); eq(ALL[38].id, 'sci-k-animals'); eq(ALL[39].id, 'sci-k-living'); eq(ALL[ALL.length - 1].id, 'sci-k-plants'); eq(ALL[ALL.length - 1].subj, 'science');
+    eq(ALL.length, 42); eq(ALL[38].id, 'sci-k-animals'); eq(ALL[39].id, 'sci-k-living'); eq(ALL[40].id, 'sci-k-plants'); eq(ALL[ALL.length - 1].id, 'sci-k-senses'); eq(ALL[ALL.length - 1].subj, 'science');
     eq(ALL.slice(0, 38).map(x => x.id).join(','), 'k-count,k-more,k-bigger,k-add,k-sub,k-make10,k-story,g1-add,g1-sub,g1-missing,g1-three,g1-tensones,g1-tens,g1-story,g2-add,g2-sub,g2-skip,g2-place,g2-arrays,g2-money,g2-story,sp-k-first,sp-k-last,sp-k-vowel,sp-k-cvc,sp-k-sight,sp-1-digraph,sp-1-blend,sp-1-magice,sp-1-team,sp-1-endings,sp-1-sight,sp-2-team,sp-2-bossyr,sp-2-suffix,sp-2-compound,sp-2-contract,sp-2-sight');
     eq(NS.subjectName('science'), 'Science');
   });
@@ -776,6 +776,116 @@
     eq(Object.keys(PD.parts).join(), 'root,stem,leaf,flower');
     Object.values(PD.parts).forEach(v => { ok(typeof v === 'string' && v.startsWith('<svg'), 'svg'); ok(!/<script|href/i.test(v), 'unsafe svg'); });
     eq(new Set(Object.values(PD.parts)).size, 4);
+  });
+  /* ---------- science: five senses ---------- */
+  const SNT = ALL.find(x => x.id === 'sci-k-senses'), SD = NS.SCIENCE.senses, SSP = NS.SCI.senseSpecs, SKEY = /^sci:(body|sense|feel|two|safe):/;
+  const sfeel = {}; SD.feel.forEach(l => { const [w, , , qs] = l.split('|'); sfeel[w] = qs.split(','); });
+  const sunused = {}; SD.twoQs.forEach(l => { const [id, , , un] = l.split('|'); sunused[`sci:two:${id}`] = un.split(','); });
+  const scorrect = q => {   // the choices that are right according to the data
+    const o = q.op;
+    if (o.kind === 'sciBody') return q.choices.filter(c => q.q === `Tap the ${c}.` || SD.bodyQs.includes(`${c}|${q.q}`));
+    if (o.kind === 'sciSense') return q.choices.filter(c => SD.senseQs.some(l => l.endsWith(`|${q.q}`) && l.split('|')[1] === c));
+    if (o.kind === 'sciFeel') return q.choices.filter(c => sfeel[c].includes(q.q.replace('Which one is ', '').replace('?', '')));
+    if (o.kind === 'sciTwoSenses') return q.choices.filter(c => SD.twoQs.some(l => l.split('|')[1] === q.q && l.split('|')[2].split(',').sort((a, b) => SD.senseOrder.indexOf(a) - SD.senseOrder.indexOf(b)).join('') === c));
+    return q.choices.filter(c => SD.safeQs.some(l => l.split('|')[1] === q.q && l.split('|')[0] === c));
+  };
+  test('sci-k-senses: exactly one choice is right by the data, and every choice has a picture', () => {
+    for (let L = 1; L <= 5; L++) for (let i = 0; i < 600; i++) {
+      const q = gen(SNT, L); eq(scorrect(q).join(), q.a, `L${L} ${q.q} [${q.choices}]`);
+      ok(SKEY.test(q.key), q.key); eq(q.say, q.q); eq(q.subj, 'science'); eq(q.mode, 'choice'); eq(q.op.k, 'sci'); ok(q.h && !q.h.includes('\n'), 'fact');
+      q.choices.forEach(c => ok(q.pics[c], 'picture for ' + c)); eq(q.choices.length, L === 1 ? 3 : 4); ok(q.pic === '', 'no q.pic');
+      ok(q.v && q.v.t === 'word' && NS.vis.render(q.v).includes('wtiles'), 'show me');
+    }
+  });
+  test('sci-k-senses: question kinds by level, no look-alike or repeated pictures in one question', () => {
+    for (let i = 0; i < 1500; i++) {
+      const L = 1 + (i % 5), q = gen(SNT, L), kinds = { 1: ['sciBody'], 2: ['sciSense'], 3: ['sciFeel'], 4: ['sciTwoSenses'], 5: ['sciSafe'] }[L];
+      ok(kinds.includes(q.op.kind), q.q); ok(q.key.startsWith({ 1: 'sci:body:', 2: 'sci:sense:', 3: 'sci:feel:', 4: 'sci:two:', 5: 'sci:safe:' }[L]), q.key);
+      SD.alike.forEach(g => ok(q.choices.filter(c => g.includes(c)).length < 2, 'look-alikes: ' + q.choices));
+      eq(new Set(q.choices.map(c => q.pics[c])).size, q.choices.length, 'same picture twice: ' + q.choices);
+      if (L === 1) { eq(q.choices.includes('mouth') && q.choices.includes('tongue'), false, 'mouth with tongue'); if (q.q.startsWith('Tap the ')) eq(q.q, `Tap the ${q.a}.`); }
+      if (L === 2) { const body = q.choices.every(c => ['eyes', 'ears', 'nose', 'tongue', 'hands'].includes(c)), kind = q.choices.every(c => SD.senseOrder.includes(c)); ok(body !== kind, 'mixed id sets: ' + q.choices); }
+    }
+    const tap = SSP[1].filter(x => x.q.startsWith('Tap the ')).map(x => x.a);
+    ['eyes', 'ear', 'nose', 'mouth', 'hands', 'tongue', 'foot'].forEach(w => ok(tap.includes(w), 'no Tap the ' + w));
+  });
+  test('sci-k-senses: describing words use the opposite things, and level 5 stays gentle', () => {
+    for (let i = 0; i < 1500; i++) {
+      const q = gen(SNT, 3), w = q.q.replace('Which one is ', '').replace('?', ''), g = SD.feelPairs.find(p => p.includes(w)), opp = g[1 - g.indexOf(w)];
+      q.choices.filter(c => c !== q.a).forEach(c => { ok(sfeel[c].includes(opp) && !sfeel[c].includes(w), `${c} is a wrong pick for ${w}`); });
+    }
+    JSON.stringify([SD.safe, SD.safeQs, SD.clues]).split(/\W+/).forEach(x => ok(!/^(blood|bleed|hurt|injury|medicine|needle|shot|germs?|sick|ill|burn|burns|pain)$/i.test(x), 'not gentle: ' + x));
+  });
+  test('sci-k-senses: level 4 pairs have readable names, two body-part pictures and only wrong pairs with a sense that plays no part', () => {
+    for (let i = 0; i < 800; i++) {
+      const q = gen(SNT, 4), un = sunused[q.key];
+      q.choices.forEach(c => { ok(q.names && q.names[c], 'name for ' + c); ok(/^[a-z]+$/.test(c) && !/\s/.test(c)); eq([...q.pics[c]].length, 2, 'two emoji: ' + q.pics[c]); });
+      q.choices.filter(c => c !== q.a).forEach(c => ok(un.some(u => c.includes(u)), `wrong pair ${c} has no unused sense in ${q.key}`));
+      ok(!q.v.word && q.v.pic === q.pics[q.a], 'show me shows the pair'); ok(!/[a-z]{6,}/.test(NS.vis.render(q.v).replace(/<[^>]*>/g, '').split(q.h)[0]), 'no joined id as tiles');
+      ok(NS.picHtml(q.pics[q.a]), 'pic html');
+    }
+    ['orange', 'firetruck'].forEach(k => ok(SSP[4].some(x => x.key === 'sci:two:' + k), k));
+    eq(SSP[4].find(x => x.key === 'sci:two:orange').a, 'smelltaste'); eq(SSP[4].find(x => x.key === 'sci:two:firetruck').names.seehear, 'see and hear');
+    for (let L = 1; L <= 5; L++) if (L !== 4) for (let i = 0; i < 100; i++) ok(!gen(SNT, L).names, 'names only on level 4');
+    for (let i = 0; i < 300; i++) for (let L = 1; L <= 5; L++) ok(!NS.GEN.sci(L, null, PLT.p, null).names && !NS.GEN.sci(L, null, SCI.p, null).names, 'other topics have no names');
+  });
+  test('sci-k-senses: the detective names the mistake for every wrong choice, without giving the answer away', () => {
+    for (let L = 1; L <= 5; L++) for (let i = 0; i < 600; i++) {
+      const q = gen(SNT, L);
+      q.choices.filter(c => c !== q.a).forEach(c => {
+        const d = NS.diagAny(q, c);
+        ok(d && d.m && NS.MISTAKE_NAMES[d.k] && /^sci/.test(d.k) && !NS.FOCUS[d.k], `no tip for ${c}: ${q.q}`);
+        ok(!/undefined|NaN/.test(d.m), d.m);
+        if (!new RegExp(`\\b${q.a}\\b`, 'i').test(q.q)) ok(!new RegExp(`\\b${q.a}\\b`, 'i').test(d.m), `tip gives away "${q.a}": ${d.m} / ${q.q}`);
+      });
+    }
+    eq(NS.MISTAKE_NAMES.sciBody, 'Body parts'); eq(NS.MISTAKE_NAMES.sciSense, 'The five senses'); eq(NS.MISTAKE_NAMES.sciFeel, 'Describing words');
+    eq(NS.MISTAKE_NAMES.sciTwoSenses, 'Using two senses'); eq(NS.MISTAKE_NAMES.sciSafe, 'Healthy and safe');
+  });
+  test('sci-k-senses: every level has at least 12 different questions and reaches every one', () => {
+    for (let L = 1; L <= 5; L++) {
+      const keys = new Set(); for (let i = 0; i < 6000; i++) keys.add(gen(SNT, L).key);
+      ok(keys.size >= 12, `L${L}: ${keys.size}`); eq(keys.size, SSP[L].length, `L${L} reaches every question`);
+      eq(new Set(SSP[L].map(x => x.key)).size, SSP[L].length, `L${L} keys are unique`);
+    }
+    const all = [].concat(SSP[1], SSP[2], SSP[3], SSP[4], SSP[5]).map(x => x.key); eq(new Set(all).size, all.length, 'keys unique across levels');
+    const other = new Set([].concat(SC.specs[1], SC.specs[2], SC.specs[3], SC.specs[4], SC.specs[5], LS[1], LS[2], LS[3], LS[4], LS[5], PS[1], PS[2], PS[3], PS[4], PS[5]).map(x => x.key)); all.forEach(k => ok(!other.has(k), 'shares a key: ' + k));
+  });
+  test('sci-k-senses: a stage never repeats a question', () => {
+    JR.stages().forEach(stg => { for (let run = 0; run < 25; run++) {
+      const recent = [], keys = [];
+      for (let i = 0; i < stg.questions; i++) { const q = NS.pickFresh(() => gen(SNT, stg.level), recent); NS.remember(recent, q); keys.push(q.key); }
+      eq(new Set(keys).size, keys.length, `L${stg.level}: ${keys}`);
+    } });
+  });
+  test('sci-k-senses: with ctx.recent the first questions are all different', () => {
+    for (let L = 1; L <= 5; L++) {
+      const recent = [], keys = [], n = Math.min(SSP[L].length, 60);
+      for (let i = 0; i < n; i++) { const q = NS.GEN.sci(L, null, SNT.p, { recent }); NS.remember(recent, q); keys.push(q.key); }
+      eq(new Set(keys).size, n, `L${L}`);
+    }
+  });
+  test('sci-k-senses: answers are lower-case letters and the topic switch leaves the other topics alone', () => {
+    for (let L = 1; L <= 5; L++) SSP[L].forEach(sp => { ok(/^[a-z]+$/.test(sp.a), sp.a); sp.cands.forEach(c => ok(/^[a-z]+$/.test(c), c)); });
+    for (let i = 0; i < 300; i++) for (let L = 1; L <= 5; L++) { ['animals', 'living', 'plants'].forEach(t => ok(!SKEY.test(NS.GEN.sci(L, null, { topic: t }, null).key), t)); }
+  });
+  test('sci-k-senses: emoji are old enough for older tablets', () => {
+    const OK = new Set([...'👀👂👃👄🤲✋👅🦶🦷🥁🎺🚒⛈📢🐭🐌🤫📖🐟🔥☀🌋🍲🧊🍦⛄❄🧸🐰🧦🧣☁🧱🥥🍍🌵🍬🍰🍯🍪🍋🥒🍏🧼🛁🛌😴🌙🍎🥕🥦🍌💧☕👒⚽👟🚲🚗📺🎮🌈🌸🍭🍩🍟🥤🧤🥾'].map(c => c.codePointAt(0)));
+    const used = SD.body.concat(SD.senses, SD.feel, SD.safe).map(l => l.split('|')).map(f => (SD.senses.includes(f.join('|')) ? f[2] : f[1]));
+    used.forEach(e => [...e.replace(/️/g, '')].forEach(c => ok(OK.has(c.codePointAt(0)), 'emoji not on the list: ' + e)));
+    [0x1FAB6, 0x1FAA8, 0x1FAA5, 0x1FAC1, 0x1FAC0].forEach(c => ok(!used.some(e => e.codePointAt(0) === c), 'too new: ' + c.toString(16)));
+  });
+  test('worksheet: senses stage sheet with pairs is repeatable, has a read-aloud page, shows readable answers and marks answers', () => {
+    const mk = () => WS.encode({ seed: 4242, items: [{ id: 'sci-k-senses', L: 4, n: 6, stage: 0 }] });
+    eq(mk(), mk());
+    const sheet = { code: mk(), day: '2026-12-05', key: true }, secs = WS.questions(sheet.code, profile), h = WS.html(sheet, secs, profile);
+    eq(secs[0].qs.length, 6); eq(new Set(secs[0].qs.map(q => q.key)).size, 6);
+    eq(WS.html(sheet, WS.questions(sheet.code, profile), profile), h, 'same sheet every time');
+    ok(h.includes('Read these aloud') && h.includes('For science,'), 'read-aloud page'); ok(h.includes('ws-choices pics'), 'pictures in circles');
+    ok(secs[0].qs.every(q => h.includes(q.names[q.a])), 'answer key shows readable names');
+    const g = WS.grade(secs, secs[0].qs.map(q => q.a)); eq(g.right, 6); eq(g.total, 6);
+    const s1 = { code: WS.encode({ seed: 99, items: [{ id: 'sci-k-senses', L: 1, n: 6, stage: 0 }] }), day: '2026-12-05' }, q1 = WS.questions(s1.code, profile);
+    eq(WS.grade(q1, q1[0].qs.map(q => q.a)).right, 6);
   });
   test('picHtml: drawings pass through and anything else is escaped', () => {
     eq(NS.picHtml('<svg></svg>'), '<svg></svg>'); eq(NS.picHtml('<b>'), '&#60;b&#62;'); eq(NS.picHtml('🌵'), '🌵');

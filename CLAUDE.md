@@ -4,7 +4,7 @@ Read this first. `README.md` has the parent-facing instructions (testing checkli
 
 ## What this is
 An offline web app (PWA) that a parent built with Claude for **their own child** to practise **Math, Spelling and Science,
-grades K–2** (Science so far: Kindergarten Animals, Living things and Plants), on an **Amazon Fire tablet** (Silk browser). No accounts, no server, no ads, no tracking. All
+grades K–2** (Science so far: Kindergarten Animals, Living things, Plants and Five senses and my body), on an **Amazon Fire tablet** (Silk browser). No accounts, no server, no ads, no tracking. All
 progress lives in the device's `localStorage` (plus an optional copy in the parent's own Google Drive). Formerly named "Number Sprouts", renamed **Sprouts**.
 
 - **Live:** https://bharathm256.github.io/sprouts/ (GitHub Pages, `main` branch, repo root)
@@ -22,10 +22,10 @@ Everything hangs off one global `NS`. Scripts load in this order (`index.html`, 
 | `data/curriculum.js` | math skills per grade (ids, generator, Common Core std) |
 | `data/word-problems.js` | story-problem templates + interest packs (parent picks interests) |
 | `data/spelling.js` | spelling curriculum (CCSS RF/L K–2, Dolch sight words) + word lists `word\|emoji\|sentence` |
-| `data/science.js` | science curriculum (Kindergarten Animals + Living things + Plants, NGSS K-LS1-1) + the animal trait table (`word\|emoji\|fields`) + the living-things tables (`NS.SCIENCE.living`) + the plants tables (`NS.SCIENCE.plants`, incl. four inline SVG plant-part drawings) |
+| `data/science.js` | science curriculum (Kindergarten Animals + Living things + Plants + Five senses and my body, NGSS K-LS1-1) + the animal trait table (`word\|emoji\|fields`) + the living-things tables (`NS.SCIENCE.living`) + the plants tables (`NS.SCIENCE.plants`, incl. four inline SVG plant-part drawings) + the senses tables (`NS.SCIENCE.senses`: body parts, senses, describing words, which-two-senses scenarios, healthy and safe) |
 | `js/generators.js` | math question generators `NS.GEN[x](level, focus, p, ctx)` |
 | `js/spelling.js` | `NS.GEN.spell` – choice / chunk / tiles / keyboard by level; realistic misspellings; no-repeat picking via `ctx.recent` |
-| `js/science.js` | `NS.GEN.sci` – tap-a-picture questions for Animals (trait table), Living things and Plants (`p.topic`, `D.living`, `D.plants`); `q.key` for no-repeat picking; a detective tip for every wrong pick |
+| `js/science.js` | `NS.GEN.sci` – tap-a-picture questions for Animals (trait table), Living things, Plants and Five senses (`p.topic`, `D.living`, `D.plants`, `D.senses`); level-4 senses answers are pair ids (`seehear`) and the question carries `q.names` (`{ id: 'see and hear' }`) so the app shows readable words; `q.key` for no-repeat picking; a detective tip for every wrong pick |
 | `js/subjects.js` | `NS.SUBJECTS` (order: math, spelling, science – worksheet codes index skills in this order, so new subjects go LAST), `NS.allSkills`, `NS.norm`, `NS.sameAnswer` |
 | `data/journey.js` | **20 stages** per skill (4 per difficulty level), `layout: 2` |
 | `data/shop.js` | shop items (perk / avatar / garden) + avatar colour options |
@@ -72,7 +72,7 @@ Key product rules (decided with the user):
 
 ## Testing
 - `./tests/run-tests.sh` – runs `tests/tests.js` with macOS's built-in JavaScript engine (`osascript -l JavaScript`).
-  **Mac only.** On other systems open `tests/tests.html` in a browser. Expect **All 197 tests passed**.
+  **Mac only.** On other systems open `tests/tests.html` in a browser. Expect **All 209 tests passed**.
 - Tests cover generators (thousands of questions per skill/level), detective cases, spelling lists, no-repeat rules,
   journeys (stars/unlock/daily rule/migrations/restart), avatar drawings, shop data, worksheets (codes, determinism,
   printing every stage), saving/backup. `js/app.js` (DOM) has no unit tests.

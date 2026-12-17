@@ -5,7 +5,7 @@
 Math, spelling and science practice for kids (Kindergarten, Grade 1, Grade 2) that runs on a Fire tablet. It works offline,
 has no accounts or ads, and keeps everything on the tablet (plus your own Google Drive, if you turn that on).
 
-- **Math**: 21 skills; **Spelling**: 17 skills, all aligned to US Common Core; **Science**: Kindergarten Animals, Living things and Plants (tap the picture)
+- **Math**: 21 skills; **Spelling**: 17 skills, all aligned to US Common Core; **Science**: Kindergarten Animals, Living things, Plants and Five senses and my body (tap the picture)
 - **Journeys**: every skill is a path of 20 stages (Seed → Forest, 4 stages per difficulty level). Finish a stage to unlock the next, earn up to 3 stars each. **One new stage per skill per day**: after passing a stage, the next one opens tomorrow (replaying earlier stages is always allowed). More stages can be released later (`data/journey.js`)
 - **Avatar**: build your own kid (skin, hair, shirt) and dress it with shop items. It cheers on the question screen: jumps for joy when right, looks sad when wrong, then cheers you up
 - **No repeats**: questions (especially spelling words) aren't repeated within a stage and are spread out over time
@@ -24,7 +24,7 @@ has no accounts or ads, and keeps everything on the tablet (plus your own Google
 ./tests/run-tests.sh
 ```
 This checks every skill at every level (thousands of generated questions), the mistake detective,
-story problems, spelling word lists (well-formed, no answer showing on screen, believable wrong choices), scoring, streaks, wilting, journeys (stars, unlocking, releasing new stages), no repeated words, avatar drawings, worksheets (codes, repeatable questions, marking, which day gets the credit) and backup/restore. It should finish with **All 197 tests passed**.
+story problems, spelling word lists (well-formed, no answer showing on screen, believable wrong choices), scoring, streaks, wilting, journeys (stars, unlocking, releasing new stages), no repeated words, avatar drawings, worksheets (codes, repeatable questions, marking, which day gets the credit) and backup/restore. It should finish with **All 209 tests passed**.
 You can also open `tests/tests.html` in any browser.
 
 ## 2. Try it on the Mac
@@ -75,11 +75,13 @@ This is perfect for testing, but it only works while the Mac is serving it, and 
 | Learn → **Spelling** → Grade 1 → Vowel teams | Picture, sentence with a blank, the word is read aloud, 3 spellings to tap |
 | Tap a wrong spelling | It's crossed out, the detective explains (e.g. "Listen for the vowel team oa"), tap again |
 | Spelling stages 3–4 / 5 | Letter tiles, then the full alphabet keyboard |
-| Learn → **Science** → Animals | Heading "Kindergarten science", no grade picker, an Animals card, a Living things card and a Plants card |
-| Science stage 1 (Animals, Living things or Plants) | The question is read aloud, 3 big pictures to tap (no words) |
+| Learn → **Science** → Animals | Heading "Kindergarten science", no grade picker, an Animals card, a Living things card, a Plants card and a Five senses and my body card |
+| Science stage 1 (Animals, Living things, Plants or Five senses) | The question is read aloud, 3 big pictures to tap (no words) |
 | Tap a wrong picture | It fades, the detective gives an animal tip, no *Try again* button; a second wrong tap shows the answer |
 | Learn → Science → **Living things**, stage 1 | "Which one is alive?" with 3 pictures; a wrong tap gives a tip that doesn't name the answer, a right tap shows a fact |
 | Learn → Science → **Plants**, stage 1 | "Tap the cactus." style question with 3 plant pictures (no words) |
+| Learn → Science → **Five senses and my body**, stage 1 | "Tap the nose." style question with 3 body-part pictures (no words) |
+| Five senses level 4 (play stage 13) | Each choice is two body-part pictures (like 👀👂); after two wrong taps the feedback says "It is see and hear.", never "seehear" |
 | Plants level 2 (play stage 5) | Four drawings of one plant, each with a different part coloured in (root, stem, leaf, flower); no code text shows |
 | Speaker button (top bar) | Sounds off / on |
 | Parent corner → Worksheets → pick skills → Make worksheet | Preview of the sheet, then **Print** |
@@ -144,6 +146,9 @@ Soil is taught in the facts, not as a picture to tap. The living-things lists ar
 **Plants** (also K-LS1-1) works the same way. Levels: **1** name plants (tree, cactus, sunflower…) · **2** plant parts: tap the root, stem, leaf or flower (small drawings with the part coloured in) and what each part does ·
 **3** seed to plant: what comes first, next or last · **4** food from plants (fruit, vegetable, a seed we eat, a root we eat) · **5** where plants grow (desert, beach, snowy mountains) and plants in each season.
 
+**Five senses and my body** (also K-LS1-1) works the same way. Levels: **1** body parts: tap the nose, ear, foot… · **2** which sense or body part you use to see, hear, smell, taste or touch ·
+**3** describing words (loud or quiet, hot or cold, soft or rough, sweet or sour) · **4** which two senses a scene uses (each choice is a pair of body-part pictures, and the answer reads like "see and hear") · **5** staying healthy and safe (washing hands, sleep, healthy snacks, water, hot things).
+
 If the tablet has no text-to-speech voice, the *Hear it* button is hidden; the picture and sentence still work.
 On Fire tablets: Settings → Accessibility → Text-to-Speech should have a voice installed.
 
@@ -174,7 +179,7 @@ On a computer you can also choose *Save as PDF* in the print dialog to keep shee
 | `data/shop.js` | Shop items and avatar colours. New avatar items also need a drawing in `js/avatar.js` |
 | `data/curriculum.js` | Which skills are in each grade, their order and names |
 | `data/spelling.js` | Spelling skills, word lists, pictures, sentences and tricky-word misspellings |
-| `data/science.js` | Science skills, the animal facts (sounds, babies, homes, food, groups) and the living-things lists (alive or not, needs, missing needs) and the plants lists (names, parts, growing steps, foods, places, seasons) behind the questions |
+| `data/science.js` | Science skills, the animal facts (sounds, babies, homes, food, groups) and the living-things lists (alive or not, needs, missing needs) and the plants lists (names, parts, growing steps, foods, places, seasons) and the five-senses lists (body parts, senses, describing words, scenarios, healthy and safe) behind the questions |
 | `data/word-problems.js` | Story problems and interest packs, plain text with `{name}`, `{a}` etc. Add as many as you like |
 | `js/generators.js` | How number questions are made and how levels change them |
 | `js/detective.js` | Mistake patterns and their messages |
