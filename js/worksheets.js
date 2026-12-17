@@ -126,7 +126,7 @@
       const aloudOf = [...new Set(spell.map(([sec]) => sec.skill.subj))];
       const aloud = spell.length ? `<h3>Read these aloud</h3><p class="ws-code" style="text-align:left">For ${aloudOf.join(' and ')}, read each line aloud once (repeat it only if your child asks).</p>
         <ol class="ws-aloud">${spell.map(([sec, si]) => sec.qs.map((q, qi) => `<li value="${starts[si] + qi + 1}">${esc(q.say)}</li>`).join('')).join('')}</ol>` : '';
-      const answers = sheet.key ? `<h3>Answer key</h3>${secs.map((sec, si) => `<h3>${si + 1}. ${esc(sec.skill.name)}</h3><div class="ws-keygrid">${sec.qs.map((q, qi) => `<span><b>${starts[si] + qi + 1}.</b> ${esc(NS.fmt(q.a))}</span>`).join('')}</div>`).join('')}` : '';
+      const answers = sheet.key ? `<h3>Answer key</h3>${secs.map((sec, si) => `<h3>${si + 1}. ${esc(sec.skill.name)}</h3><div class="ws-keygrid">${sec.qs.map((q, qi) => `<span><b>${starts[si] + qi + 1}.</b> ${esc((q.names && q.names[q.a]) || NS.fmt(q.a))}</span>`).join('')}</div>`).join('')}` : '';
       const key = aloud || answers ? `<div class="ws-page ws-key"><h2>For grown-ups · ${esc(W.dayLabel(sheet.day))}</h2><p class="ws-code" style="text-align:left">Sheet code ${esc(sheet.code)}</p>${aloud}${answers}</div>` : '';
       const subs = new Set(secs.map(x => x.skill.subj)), subjTitle = subs.size > 1 ? 'Learning' : NS.subjectName([...subs][0]);
       const page = `<div class="ws-page">

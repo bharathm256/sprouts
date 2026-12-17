@@ -1,13 +1,15 @@
 /*
   SCIENCE QUESTION GENERATOR  –  NS.GEN.sci(L, focus, p, ctx)
-  Three topics, chosen by p.topic: 'animals' (the default) uses the animal table in data/science.js; 'living' uses D.living (living things
-  and what they need); 'plants' uses D.plants. A science question looks like:
+  Four topics, chosen by p.topic: 'animals' (the default) uses the animal table in data/science.js; 'living' uses D.living (living things
+  and what they need); 'plants' uses D.plants; 'senses' uses D.senses. A science question looks like:
     { q: question, a: answer (lower-case word), subj: 'science', mode: 'choice', choices: [words], pics: { word: emoji },
       key: unique id for no-repeat picking, pic: emoji the question is about (optional), say: read aloud, h: a science fact,
-      op: { k: 'sci', kind, f, trait, who, tips } for the mistake detective (tips: a short tip for each wrong choice), v: "Show me" picture }
+      op: { k: 'sci', kind, f, trait, who, tips } for the mistake detective (tips: a short tip for each wrong choice), v: "Show me" picture,
+      names: { id: readable words } only when an answer id is not a plain word (level 4 of senses) }
   Animals, level 1 names the animal; 2 sounds and moves; 3 babies and homes; 4 food and body covering; 5 groups and day or night.
   Living things, level 1 alive or not alive; 2 the same with tricky pictures; 3 what animals need; 4 what plants need; 5 what happens when a need is missing.
   Plants, level 1 names plants; 2 plant parts (SVG drawings); 3 seed to plant; 4 food from plants; 5 where plants grow and plants in each season.
+  Five senses, level 1 body parts; 2 which sense or body part; 3 describing words (loud, hot, soft, sweet); 4 which two senses; 5 staying healthy and safe.
 */
 (function () {
   const { R } = NS, D = NS.SCIENCE;
@@ -225,9 +227,75 @@
     };
   }
 
+  // ---------- topic: five senses and my body ----------
+  const SN = D.senses, spl = l => l.split('|'), lcFirst = t => t[0].toLowerCase() + t.slice(1);
+  const sAlike = (a, b) => SN.alike.some(g => g.includes(a) && g.includes(b));
+  const bodyParts = SN.body.map(spl).map(([w, e, r]) => ({ w, e, r })), bodyBy = {}; bodyParts.forEach(x => { bodyBy[x.w] = x; });
+  const senseList = SN.senses.map(spl).map(([w, body, e, r]) => ({ w, body, e, r })), senseBy = {}, senseOfBody = {};
+  senseList.forEach(x => { senseBy[x.w] = x; senseOfBody[x.body] = x; });
+  const feelThings = SN.feel.map(spl).map(([w, e, ph, qs]) => ({ w, e, ph, qs: qs.split(',') })), fBy2 = {}; feelThings.forEach(x => { fBy2[x.w] = x; });
+  const oppo = w => { const g = SN.feelPairs.find(p => p.includes(w)); return g[1 - g.indexOf(w)]; };
+  const safeThings = {}; SN.safe.map(spl).forEach(([w, e, r]) => { safeThings[w] = { e, r }; });
+  const pairId = ids => SN.senseOrder.filter(x => ids.includes(x)).join('');
+  const pairName = ids => SN.senseOrder.filter(x => ids.includes(x)).join(' and ');
+  const pairPic = ids => SN.senseOrder.filter(x => ids.includes(x)).map(x => senseBy[x].e).join('');
+  const senseSpecs = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+  // one question: the right id, the wrong ids to choose from, a picture and a tip for each id, and an optional readable name for each id
+  const sadd = (L, kind, key, a, q, fact, ids, pics, tips, names) => senseSpecs[L].push({ L, kind, key, a, q, fact, cands: ids.filter(x => x !== a), pics, tips, names });
+  const bodyIds = bodyParts.map(x => x.w), bodyPics = {}, bodyTips = {};
+  bodyParts.forEach(x => { bodyPics[x.w] = x.e; bodyTips[x.w] = `${x.r} ${SN.clues.sciBody}`; });
+  bodyIds.forEach(w => sadd(1, 'sciBody', `sci:body:tap:${w}`, w, `Tap the ${w}.`, bodyBy[w].r, bodyIds, bodyPics, bodyTips));
+  SN.bodyQs.forEach((l, i) => { const [w, q] = spl(l); sadd(1, 'sciBody', `sci:body:do${i}:${w}`, w, q, bodyBy[w].r, bodyIds, bodyPics, bodyTips); });
+  const partIds = senseList.map(x => x.body), kindIds = senseList.map(x => x.w), partPics = {}, partTips = {}, kindPics = {}, kindTips = {};
+  senseList.forEach(x => {
+    partPics[x.body] = kindPics[x.w] = x.e; partTips[x.body] = kindTips[x.w] = `${x.r}. ${SN.clues.sciSense}`;
+  });
+  SN.senseQs.forEach((l, i) => {
+    const [t, a, q] = spl(l), body = t === 'body', fact = `${senseList.find(x => (body ? x.body : x.w) === a).r}.`;
+    sadd(2, 'sciSense', `sci:sense:${t}${i}:${a}`, a, q, fact, body ? partIds : kindIds, body ? partPics : kindPics, body ? partTips : kindTips);
+  });
+  feelThings.forEach(x => x.qs.forEach(w => {
+    const ids = feelThings.filter(y => y.qs.includes(oppo(w))).map(y => y.w), pics = {}, tips = {};
+    ids.concat(x.w).forEach(id => { pics[id] = fBy2[id].e; });
+    ids.forEach(id => { tips[id] = `${cap(fBy2[id].ph)} is ${oppo(w)}. ${SN.clues.sciFeel}`; });
+    sadd(3, 'sciFeel', `sci:feel:${w}:${x.w}`, x.w, `Which one is ${w}?`, `${cap(x.ph)} is ${w}.`, ids.concat(x.w), pics, tips);
+  }));
+  SN.twoQs.forEach(l => {
+    const [id, q, right, unused, fact] = spl(l), a = pairId(right.split(',')), pics = {}, tips = {}, names = {}, ids = [];
+    SN.senseOrder.forEach((x, i) => SN.senseOrder.slice(i + 1).forEach(y => {
+      const pr = [x, y], pid = pairId(pr);
+      // a wrong pair must hold a sense that plays no part, so it can never be a fair answer too
+      if (pid === a || pr.some(z => unused.split(',').includes(z))) {
+        ids.push(pid); pics[pid] = pairPic(pr); names[pid] = pairName(pr);
+        if (pid !== a) tips[pid] = `${senseBy[x].r}, and ${lcFirst(senseBy[y].r)}. ${SN.clues.sciTwoSenses}`;
+      }
+    }));
+    sadd(4, 'sciTwoSenses', `sci:two:${id}`, a, q, fact, ids, pics, tips, names);
+  });
+  SN.safeQs.forEach((l, i) => {
+    const [a, q, wrong] = spl(l), ids = wrong.split(','), pics = { [a]: safeThings[a].e }, tips = {};
+    ids.forEach(w => { pics[w] = safeThings[w].e; tips[w] = `${safeThings[w].r} ${SN.clues.sciSafe}`; });
+    sadd(5, 'sciSafe', `sci:safe:${i}:${a}`, a, q, safeThings[a].r, ids.concat(a), pics, tips);
+  });
+  NS.SCI.senseSpecs = senseSpecs;
+
+  function buildSenses(sp, L) {
+    const n = L === 1 ? 3 : 4, picked = [sp.a];
+    shuffle(sp.cands).forEach(c => { if (picked.length < n && !picked.some(x => sAlike(x, c))) picked.push(c); });
+    const pics = {}, tips = {}, names = {};
+    picked.forEach(w => { pics[w] = sp.pics[w]; if (sp.names) names[w] = sp.names[w]; });
+    picked.slice(1).forEach(w => { tips[w] = sp.tips[w]; });
+    const o = {
+      subj: 'science', mode: 'choice', q: sp.q, say: sp.q, a: sp.a, choices: shuffle(picked), pics, key: sp.key, h: sp.fact,
+      op: { k: 'sci', kind: sp.kind, f: null, trait: null, who: undefined, tips }, pic: '', v: { t: 'word', word: sp.names ? '' : sp.a, pic: pics[sp.a], rule: sp.fact }
+    };
+    if (sp.names) o.names = names;
+    return o;
+  }
+
   NS.GEN.sci = (L, f, p, ctx) => {
-    const topic = p && p.topic, living = topic === 'living', plants = topic === 'plants';
-    const pool = (plants ? plantSpecs : living ? livingSpecs : specs)[L], build1 = plants ? buildPlants : living ? buildLiving : build;
+    const topic = p && p.topic, living = topic === 'living', plants = topic === 'plants', senses = topic === 'senses';
+    const pool = (senses ? senseSpecs : plants ? plantSpecs : living ? livingSpecs : specs)[L], build1 = senses ? buildSenses : plants ? buildPlants : living ? buildLiving : build;
     // never repeat: pick from questions not asked recently; if all were asked, use one from the older half
     const recent = (ctx && ctx.recent) || [], age = i => recent.indexOf(pool[i].key);
     const idx = pool.map((_, i) => i), fresh = idx.filter(i => age(i) < 0);

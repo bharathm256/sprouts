@@ -214,7 +214,7 @@
     if (choice) {
       input = `<div class="choices">${q.choices.map((c, i) => {
         const out = P.out.includes(c), right = P.done && c === q.a;
-        return `<button class="choice${q.pics ? ' pic' : ''}${out ? ' out' : ''}${right ? ' correct' : ''}" data-choice="${i}" ${q.pics ? `aria-label="${esc(c)}" ` : ''}${out || P.done ? 'disabled' : ''}>${q.pics ? NS.picHtml(q.pics[c]) : esc(c)}</button>`;
+        return `<button class="choice${q.pics ? ' pic' : ''}${out ? ' out' : ''}${right ? ' correct' : ''}" data-choice="${i}" ${q.pics ? `aria-label="${esc((q.names && q.names[c]) || c)}" ` : ''}${out || P.done ? 'disabled' : ''}>${q.pics ? NS.picHtml(q.pics[c]) : esc(c)}</button>`;
       }).join('')}</div>`;
     } else {
       input = `<div class="ans"><span style="font-weight:800">Answer</span><div class="box${word ? ' wordbox' : ''}${P.in ? ' filled' : ''}" aria-live="polite">${P.in ? esc(P.in) : '&nbsp;'}</div></div>`;
@@ -275,7 +275,7 @@
     } else {
       P.run = 0;
       if (P.stage != null) P.marks.push('no');
-      P.fb = ['no', `${word ? 'It is' : 'The answer is'} <b>${esc(fmt(q.a))}</b>. ${esc(q.h)}`];
+      P.fb = ['no', `${word ? 'It is' : 'The answer is'} <b>${esc((q.names && q.names[q.a]) || fmt(q.a))}</b>. ${esc(q.h)}`];
     }
     if (goalNow) { S.coins += 25; setTimeout(() => { NS.fx.sound('coin'); toast('Daily goal done! +25 coins'); }, 700); }
     save(); render();
@@ -458,6 +458,7 @@
         <p class="soft">If the tablet can't print, open Sprouts on a computer, make a sheet there and print it, then type its code here to enter the answers.</p>
         <div class="wsprev">${NS.sheets.html(prev, sheetSecs(prev), S.profile)}</div></section>` : ''}`;
   }
+  const nm = (q, c) => (q.names && q.names[c]) || NS.fmt(c);   // an answer id as the words to show
   function gradeView() {
     const s = findSheet(gradeCode), secs = sheetSecs(s), who = esc(S.profile.name || 'your child');
     if (gradeRes) {
@@ -465,14 +466,14 @@
       return `<section class="card"><div class="result-top">${plant(pct === 1 ? 4 : pct >= 0.5 ? 3 : 2, 1, 80)}<div><h2 class="disp" style="font-size:40px">${g.right} of ${g.total} right!</h2>
         <p style="margin:4px 0 0;font-size:18px;font-weight:700">+${g.coins} coins${g.star ? ' and a star' : ''} for ${who}.${g.answered < g.total ? ` ${g.total - g.answered} left blank.` : ''}</p></div></div>
         ${g.notes && g.notes.length ? `<div class="stagenotes">${g.notes.map(n => `<div class="snote ${n.ok ? 'ok' : ''}"><b>${esc(n.label)}</b>${n.stars ? ` <span class="jstars inl">${[0, 1, 2].map(k => `<i class="${k < n.stars ? 'on' : ''}">★</i>`).join('')}</span>` : ''}<span>${esc(n.text)}</span></div>`).join('')}</div>` : ''}
-        <div class="gradegrid">${g.rows.map(r => `<div class="gq ${r.blank ? 'blank' : r.ok ? 'right' : 'wrong'}"><span class="ws-n">${r.n}</span><span class="gqt">${esc(NS.sheets.label(r.q))}</span><span class="gqa">${r.blank ? 'blank' : r.ok ? '✓ ' + esc(r.given) : `✗ ${esc(r.given)} <small>(answer ${NS.fmt(r.q.a)})</small>`}</span></div>`).join('')}</div>
+        <div class="gradegrid">${g.rows.map(r => `<div class="gq ${r.blank ? 'blank' : r.ok ? 'right' : 'wrong'}"><span class="ws-n">${r.n}</span><span class="gqt">${esc(NS.sheets.label(r.q))}</span><span class="gqa">${r.blank ? 'blank' : r.ok ? '✓ ' + esc(nm(r.q, r.given)) : `✗ ${esc(nm(r.q, r.given))} <small>(answer ${nm(r.q, r.q.a)})</small>`}</span></div>`).join('')}</div>
         <div class="row" style="margin-top:16px"><button class="buy" data-cancelgrade>Done</button></div></section>`;
     }
     let i = 0;
     return `<section class="card"><div class="head" style="margin:0 0 6px"><h3 style="margin:0">Enter ${who}'s answers</h3><button class="back" data-cancelgrade>Back</button></div>
       <p class="soft">${esc(NS.sheets.dayLabel(s.day))} · sheet ${esc(s.code)}. Type what was written in each box. Leave it empty if it wasn't answered.</p>
       <form id="ws-grade" class="form">${secs.map((sec, si) => `<h3 style="margin-top:10px">${si + 1}. ${esc(sec.skill.name)}</h3><div class="gradegrid">${sec.qs.map(q => { i++; return `<label class="gq" for="ga-${i}"><span class="ws-n">${i}</span><span class="gqt">${esc(NS.sheets.label(q))}</span>${typeof q.a !== 'string' ? `<input id="ga-${i}" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off">`
-        : q.mode === 'choice' ? `<select id="ga-${i}"><option value="">blank</option>${q.choices.map(c => `<option${q.pics ? ` value="${esc(c)}"` : ''}>${esc(q.pics && !q.pics[c].startsWith('<svg') ? q.pics[c] + ' ' + c : c)}</option>`).join('')}</select>`
+        : q.mode === 'choice' ? `<select id="ga-${i}"><option value="">blank</option>${q.choices.map(c => `<option${q.pics ? ` value="${esc(c)}"` : ''}>${esc(q.pics && !q.pics[c].startsWith('<svg') ? q.pics[c] + ' ' + ((q.names && q.names[c]) || c) : c)}</option>`).join('')}</select>`
         : `<input id="ga-${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" class="txt">`}</label>`; }).join('')}</div>`).join('')}
       <button class="buy big" type="submit">Check answers</button></form></section>`;
   }
