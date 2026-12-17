@@ -172,18 +172,18 @@ NS.SCIENCE = {
     ],
     // every drawing is the same plant: a flower on top, a stem, two leaves, soil and roots. Only the asked part has colour.
     parts: (function () {
-      const grey = '#cfd8dc', col = { root: '#8d5524', stem: '#2e7d32', leaf: '#43a047', flower: '#e91e63' };
+      const grey = '#b0bec5', col = { root: '#8d5524', stem: '#23a85f', leaf: '#23a85f', flower: '#ff5f3d' };
       const svg = on => {
         const c = k => (on === k ? col[k] : grey);
         return '<svg width="1em" height="1em" viewBox="0 0 100 100" role="img">'
-          + `<path d="M50 64 L50 80 M50 70 L36 86 M50 70 L64 86 M50 76 L50 94" stroke="${c('root')}" stroke-width="4" stroke-linecap="round" fill="none"/>`
-          + `<path d="M10 64 L90 64" stroke="${grey}" stroke-width="3" stroke-linecap="round"/>`
-          + `<path d="M50 64 L50 26" stroke="${c('stem')}" stroke-width="6" stroke-linecap="round"/>`
-          + `<ellipse cx="34" cy="50" rx="14" ry="7" transform="rotate(-30 34 50)" fill="${c('leaf')}"/>`
-          + `<ellipse cx="66" cy="44" rx="14" ry="7" transform="rotate(30 66 44)" fill="${c('leaf')}"/>`
-          + `<circle cx="50" cy="10" r="7" fill="${c('flower')}"/><circle cx="50" cy="24" r="7" fill="${c('flower')}"/>`
-          + `<circle cx="42" cy="17" r="7" fill="${c('flower')}"/><circle cx="58" cy="17" r="7" fill="${c('flower')}"/>`
-          + `<circle cx="50" cy="17" r="5" fill="${on === 'flower' ? '#ffc107' : grey}"/></svg>`;
+          + `<path d="M50 62 L50 78 M50 68 L32 86 M50 68 L68 86 M50 74 L50 96" stroke="${c('root')}" stroke-width="7" stroke-linecap="round" fill="none"/>`
+          + `<path d="M6 62 L94 62" stroke="${grey}" stroke-width="5" stroke-linecap="round"/>`
+          + `<path d="M50 62 L50 28" stroke="${c('stem')}" stroke-width="10" stroke-linecap="round"/>`
+          + `<ellipse cx="26" cy="46" rx="17" ry="9" transform="rotate(-30 26 46)" fill="${c('leaf')}"/>`
+          + `<ellipse cx="74" cy="46" rx="17" ry="9" transform="rotate(30 74 46)" fill="${c('leaf')}"/>`
+          + `<circle cx="50" cy="10" r="9" fill="${c('flower')}"/><circle cx="50" cy="28" r="9" fill="${c('flower')}"/>`
+          + `<circle cx="40" cy="19" r="9" fill="${c('flower')}"/><circle cx="60" cy="19" r="9" fill="${c('flower')}"/>`
+          + `<circle cx="50" cy="19" r="6" fill="${on === 'flower' ? '#ffc21a' : grey}"/></svg>`;
       };
       return { root: svg('root'), stem: svg('stem'), leaf: svg('leaf'), flower: svg('flower') };
     })(),
