@@ -1,12 +1,13 @@
 /*
   SCIENCE QUESTION GENERATOR  –  NS.GEN.sci(L, focus, p, ctx)
-  Two topics, chosen by p.topic: 'animals' (the default) uses the animal table in data/science.js; 'living' uses D.living (living things
-  and what they need). A science question looks like:
+  Three topics, chosen by p.topic: 'animals' (the default) uses the animal table in data/science.js; 'living' uses D.living (living things
+  and what they need); 'plants' uses D.plants. A science question looks like:
     { q: question, a: answer (lower-case word), subj: 'science', mode: 'choice', choices: [words], pics: { word: emoji },
       key: unique id for no-repeat picking, pic: emoji the question is about (optional), say: read aloud, h: a science fact,
       op: { k: 'sci', kind, f, trait, who, tips } for the mistake detective (tips: a short tip for each wrong choice), v: "Show me" picture }
   Animals, level 1 names the animal; 2 sounds and moves; 3 babies and homes; 4 food and body covering; 5 groups and day or night.
   Living things, level 1 alive or not alive; 2 the same with tricky pictures; 3 what animals need; 4 what plants need; 5 what happens when a need is missing.
+  Plants, level 1 names plants; 2 plant parts (SVG drawings); 3 seed to plant; 4 food from plants; 5 where plants grow and plants in each season.
 */
 (function () {
   const { R } = NS, D = NS.SCIENCE;
@@ -161,8 +162,72 @@
     };
   }
 
+  // ---------- topic: plants ----------
+  const PL = D.plants, split = l => l.split('|');
+  const pnames = {}; PL.names.forEach(l => { const [w, e] = split(l); pnames[w] = e; });
+  const noArt = ['grass', 'wheat'], that = w => (noArt.includes(w) ? w : art(w));
+  const pAlike = (a, b) => PL.alike.some(g => g.includes(a) && g.includes(b));
+  const sequences = {}; PL.grow.forEach(l => { const [id, st] = split(l); sequences[id] = st.split(','); });
+  const foods = PL.foods.map(l => { const [w, e, k] = split(l), tr = { p: [], s: [] }; k.split(',').forEach(x => (x.endsWith('?') ? tr.s : tr.p).push(x.replace('?', ''))); return { w, e, tr }; });
+  const fBy = {}; foods.forEach(f => { fBy[f.w] = f; });
+  const where = PL.where.map(l => { const [w, e, at, a] = split(l); return { w, e, at, asked: a === 'a' }; });
+  const seasons = PL.seasons.map(l => { const [w, e, r] = split(l); return { w, e, r }; });
+  const wBy = {}, sBy2 = {}; where.forEach(x => { wBy[x.w] = x; }); seasons.forEach(x => { sBy2[x.w] = x; });
+  const ORDER = ['first', 'second', 'third', 'last'];
+  const plantSpecs = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+  const padd = (L, kind, key, sp) => plantSpecs[L].push(Object.assign({ L, kind, key }, sp));
+  PL.names.forEach(l => { const w = split(l)[0]; padd(1, 'sciPlantName', `sci:pname:${w}`, { a: w, q: `Tap the ${w}.`, fact: `This is ${that(w)}.` }); });
+  Object.keys(PL.parts).forEach(w => padd(2, 'sciPart', `sci:part:tap:${w}`, { a: w, q: `Tap the ${w}.`, fact: PL.partInfo[w], tap: true }));
+  PL.partQs.forEach((l, i) => { const [w, q] = split(l); padd(2, 'sciPart', `sci:part:do${i}:${w}`, { a: w, q, fact: PL.partInfo[w] }); });
+  Object.keys(sequences).forEach(id => {
+    const st = sequences[id], list = `First ${st.join(', then ')}.`, one = (name, a, q) => padd(3, 'sciGrow', `sci:grow:${id}:${name}`, { a, q, fact: `${cap(art(a))} comes ${ORDER[st.indexOf(a)]}. ${list}`, seq: id });
+    one('first', st[0], 'What comes first?'); one('last', st[3], 'What comes last?');
+    for (let i = 0; i < 3; i++) one(`next:${st[i]}`, st[i + 1], `What comes next after ${art(st[i])}?`);
+    for (let i = 1; i < 4; i++) one(`before:${st[i]}`, st[i - 1], `What comes before ${art(st[i])}?`);
+    PL.growQs.map(split).filter(x => x[0] === id).forEach((x, i) => one(`x${i}`, x[2], x[1]));
+  });
+  const ASKED = { 'fruit': 'Which one is a fruit?', 'vegetable': 'Which one is a vegetable?', 'seed': 'Which one is a seed we eat?', 'root': 'Which one is a root we eat?' };
+  foods.forEach(f => f.tr.p.forEach(k => padd(4, 'sciPlantFood', `sci:pfood:${k}:${f.w}`, { a: f.w, q: ASKED[k], kindOf: k, fact: `${cap(art(f.w))} is ${PL.foodKinds[k]}.` })));
+  where.filter(x => x.asked).forEach(x => padd(5, 'sciPlantWhere', `sci:where:${x.w}`, { a: x.w, q: `Which plant grows ${x.at}?`, fact: `${cap(art(x.w))} grows ${x.at}.` }));
+  PL.seasonQs.forEach((l, i) => { const [w, q] = split(l); padd(5, 'sciSeason', `sci:season:${i}:${w}`, { a: w, q, fact: sBy2[w].r }); });
+  NS.SCI.plantSpecs = plantSpecs;
+
+  function buildPlants(sp, L) {
+    const n = L === 1 ? 3 : 4, a = sp.a;
+    let cands, picOfW, tip;
+    if (sp.kind === 'sciPlantName') {
+      cands = PL.names.map(l => split(l)[0]).filter(x => x !== a); picOfW = w => pnames[w];
+      tip = d => `That is ${that(d)}. ${PL.clues.sciPlantName}`;
+    } else if (sp.kind === 'sciPart') {
+      cands = Object.keys(PL.parts).filter(x => x !== a); picOfW = w => PL.parts[w];
+      tip = d => `${PL.partInfo[d]} ${PL.clues[sp.tap ? 'sciPartTap' : 'sciPart']}`;
+    } else if (sp.kind === 'sciGrow') {
+      cands = sequences[sp.seq].filter(x => x !== a); picOfW = w => PL.growEmoji[w];
+      tip = d => `${cap(art(d))} comes ${ORDER[sequences[sp.seq].indexOf(d)]}. ${PL.clues.sciGrow}`;
+    } else if (sp.kind === 'sciPlantFood') {
+      cands = foods.filter(f => !f.tr.p.includes(sp.kindOf) && !f.tr.s.includes(sp.kindOf)).map(f => f.w); picOfW = w => fBy[w].e;
+      tip = d => `${cap(art(d))} is ${PL.foodKinds[fBy[d].tr.p[0]]}. ${PL.clues[sp.kindOf]}`;
+    } else if (sp.kind === 'sciPlantWhere') {
+      cands = where.filter(x => x.w !== a).map(x => x.w); picOfW = w => wBy[w].e;
+      tip = d => `${cap(art(d))} grows ${wBy[d].at}. ${PL.clues.sciPlantWhere}`;
+    } else {
+      cands = seasons.map(x => x.w).filter(x => x !== a); picOfW = w => sBy2[w].e;
+      tip = d => `${sBy2[d].r} ${PL.clues.sciSeason}`;
+    }
+    const picked = [a];
+    shuffle(cands).forEach(c => { if (picked.length < n && !picked.some(x => pAlike(x, c))) picked.push(c); });
+    const pics = {}, tips = {};
+    picked.forEach(w => { pics[w] = picOfW(w); });
+    picked.slice(1).forEach(w => { tips[w] = tip(w); });
+    return {
+      subj: 'science', mode: 'choice', q: sp.q, say: sp.q, a, choices: shuffle(picked), pics, key: sp.key, h: sp.fact,
+      op: { k: 'sci', kind: sp.kind, f: null, trait: null, who: undefined, tips }, pic: '', v: { t: 'word', word: a, pic: pics[a], rule: sp.fact }
+    };
+  }
+
   NS.GEN.sci = (L, f, p, ctx) => {
-    const living = !!p && p.topic === 'living', pool = (living ? livingSpecs : specs)[L], build1 = living ? buildLiving : build;
+    const topic = p && p.topic, living = topic === 'living', plants = topic === 'plants';
+    const pool = (plants ? plantSpecs : living ? livingSpecs : specs)[L], build1 = plants ? buildPlants : living ? buildLiving : build;
     // never repeat: pick from questions not asked recently; if all were asked, use one from the older half
     const recent = (ctx && ctx.recent) || [], age = i => recent.indexOf(pool[i].key);
     const idx = pool.map((_, i) => i), fresh = idx.filter(i => age(i) < 0);

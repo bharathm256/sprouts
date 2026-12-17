@@ -108,7 +108,7 @@
         n++;
         if (typeof q.a === 'string') {
           const ans = q.mode === 'choice'
-            ? `<div class="ws-choices${q.pics ? ' pics' : ''}">${q.choices.map(c => `<span><i></i>${q.pics ? q.pics[c] : esc(c)}</span>`).join('')}</div>`
+            ? `<div class="ws-choices${q.pics ? ' pics' : ''}">${q.choices.map(c => `<span><i></i>${q.pics ? NS.picHtml(q.pics[c]) : esc(c)}</span>`).join('')}</div>`
             : `<div class="ws-letters">${[...q.a].map(ch => (ch === "'" ? '<em>\'</em>' : '<i></i>')).join('')}</div>`;
           const tiles = q.mode === 'letters' && q.keys.length < 20 ? `<div class="ws-tiles">Use these letters: <b>${q.keys.map(esc).join(' ')}</b></div>` : '';
           return `<div class="ws-q sp"><span class="ws-n">${n}</span>${q.pic ? `<span class="ws-emoji">${q.pic}</span>` : ''}<div class="ws-body">` +
