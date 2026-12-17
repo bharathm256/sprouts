@@ -272,7 +272,7 @@ NS.SCIENCE.senses = {
     'body|nose|What do you use to smell a flower?', 'body|nose|What do you use to smell cookies baking?', 'body|tongue|What do you use to taste ice cream?', 'body|tongue|What do you use to taste a lemon?',
     'body|hands|What do you use to feel a soft blanket?', 'body|hands|What do you use to feel if water is hot or cold?',
     'sense|smell|Which sense tells you a flower smells nice?', 'sense|see|Which sense tells you a ball is red?', 'sense|hear|Which sense tells you a dog is barking?',
-    'sense|taste|Which sense tells you a lemon is sour?', 'sense|touch|Which sense tells you a blanket is soft?', 'sense|see|Which sense do you use to watch a movie?',
+    'sense|taste|Which sense tells you a lemon is sour?', 'sense|touch|Which sense tells you a blanket is soft?', 'sense|see|Which sense do you use to look at a picture book?',
     'sense|hear|Which sense do you use to listen to a song?', 'sense|smell|Which sense tells you bread is baking in the oven?', 'sense|taste|Which sense tells you candy is sweet?',
     'sense|touch|Which sense tells you ice is cold?'
   ],
