@@ -11,7 +11,10 @@
     // spelling
     order: 'Letter order', silente: 'Magic e', apostrophe: 'Apostrophes', suffix: 'Rules for endings', digraph: 'sh, ch, th, wh, ck',
     blend: 'Blends', missing: 'Missing sounds', vowel: 'Vowel sounds', reversal: 'b / d mix-ups', team: 'Vowel teams', rctrl: 'Bossy r',
-    ck: 'c or k', homophone: 'Sound-alike words', sight: 'Tricky words', sound: 'Hearing sounds', close: 'One letter off', compound: 'Compound words'
+    ck: 'c or k', homophone: 'Sound-alike words', sight: 'Tricky words', sound: 'Hearing sounds', close: 'One letter off', compound: 'Compound words',
+    // science
+    sciName: 'Animal names', sciSound: 'Animal sounds', sciMove: 'How animals move', sciBaby: 'Animal babies', sciHome: 'Animal homes',
+    sciFood: 'What animals eat', sciCover: 'Fur, feathers and scales', sciGroup: 'Animal groups', sciTime: 'Day and night animals'
   };
   NS.FOCUS = { carry: 1, borrow: 1 };   // kinds that trigger 3 follow-up "mistake practice" questions
 
@@ -63,7 +66,12 @@
     }
     return null;
   };
-  NS.diagAny = (q, given) => (typeof q.a === 'string' ? NS.diagWord(q, given) : NS.diag(q, parseFloat(given)));
+  /* ---------- science: the generator wrote a tip for every wrong picture (q.op.tips) ---------- */
+  NS.diagSci = (q, given) => {
+    const g = NS.norm(given), o = q.op || {};
+    return g && g !== q.a && o.tips && o.tips[g] ? r(o.kind, o.tips[g]) : null;
+  };
+  NS.diagAny = (q, given) => (q.subj === 'science' ? NS.diagSci(q, given) : typeof q.a === 'string' ? NS.diagWord(q, given) : NS.diag(q, parseFloat(given)));
 
   NS.diag = (q, v) => {
     const o = q.op || {}, A = q.a;

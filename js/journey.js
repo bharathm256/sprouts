@@ -50,7 +50,7 @@
   };
 
   // Make a question, avoiding anything asked recently. recent = list of keys, oldest first.
-  NS.questionKey = q => (q.v && q.v.t === 'word' ? 'w:' + q.v.word : q.q + '|' + JSON.stringify(q.show || ''));
+  NS.questionKey = q => q.key || (q.v && q.v.t === 'word' ? 'w:' + q.v.word : q.q + '|' + JSON.stringify(q.show || ''));
   NS.pickFresh = (make, recent, tries = 80) => {
     let best = null, bestAge = Infinity;
     for (let i = 0; i < tries; i++) {

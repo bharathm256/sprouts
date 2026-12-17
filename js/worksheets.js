@@ -17,7 +17,7 @@
   const hash = (...nums) => { let h = 2166136261; nums.forEach(x => { h ^= x; h = Math.imul(h, 16777619); }); return h >>> 0; };
 
   // instructions for paper (circle instead of tap)
-  const paperInstr = q => q.mode !== 'choice' ? q.q
+  const paperInstr = q => q.mode !== 'choice' || q.subj === 'science' ? q.q
     : /^What is the (\w+) sound/.test(q.q) ? q.q.replace(/^What is the (\w+) sound\?$/, 'Circle the $1 sound.')
     : /finishes/.test(q.q) ? 'Circle the word that finishes it.'
     : /missing/.test(q.q) ? 'Circle the missing letters.' : 'Circle the right spelling.';
@@ -58,7 +58,7 @@
           let q, key, k = 0;
           do {   // avoid repeats; the key ignores names so every device makes the same choice
             q = NS.withSeed(hash(seed, si, qi, k), () => NS.GEN[skill.gen](it.L, null, skill.p || {}, { profile }));
-            key = q.v && q.v.t === 'word' ? 'w:' + q.v.word : (q.q.match(/\d+/g) || []).join(',') + '|' + q.a + '|' + JSON.stringify(q.show || '');
+            key = q.key || (q.v && q.v.t === 'word' ? 'w:' + q.v.word : (q.q.match(/\d+/g) || []).join(',') + '|' + q.a + '|' + JSON.stringify(q.show || ''));
             k++;
           } while (seen.has(key) && k < 60);
           seen.add(key); qs.push(q);
@@ -87,6 +87,7 @@
     // short label so a grown-up can tell questions apart on the marking screen
     label(q) {
       if (q.show && q.show.t === 'coins') return 'Coins: ' + q.show.list.map(c => c + '¢').join(' ');
+      if (q.subj === 'science') return [q.pic, q.q].filter(Boolean).join('  ');
       if (typeof q.a === 'string') return [q.pic, q.shown, q.sentence || q.q].filter(Boolean).join('  ');
       return q.q;
     },
@@ -107,7 +108,7 @@
         n++;
         if (typeof q.a === 'string') {
           const ans = q.mode === 'choice'
-            ? `<div class="ws-choices">${q.choices.map(c => `<span><i></i>${esc(c)}</span>`).join('')}</div>`
+            ? `<div class="ws-choices${q.pics ? ' pics' : ''}">${q.choices.map(c => `<span><i></i>${q.pics ? q.pics[c] : esc(c)}</span>`).join('')}</div>`
             : `<div class="ws-letters">${[...q.a].map(ch => (ch === "'" ? '<em>\'</em>' : '<i></i>')).join('')}</div>`;
           const tiles = q.mode === 'letters' && q.keys.length < 20 ? `<div class="ws-tiles">Use these letters: <b>${q.keys.map(esc).join(' ')}</b></div>` : '';
           return `<div class="ws-q sp"><span class="ws-n">${n}</span>${q.pic ? `<span class="ws-emoji">${q.pic}</span>` : ''}<div class="ws-body">` +
@@ -121,16 +122,17 @@
       // grown-up page: read-aloud list for spelling, plus the answer key if asked for
       let k = 0;
       const starts = secs.map(sec => { const s0 = k; k += sec.qs.length; return s0; });
-      const spell = secs.map((sec, si) => [sec, si]).filter(([sec]) => sec.skill.subj === 'spelling');
-      const aloud = spell.length ? `<h3>Read these aloud</h3><p class="ws-code" style="text-align:left">For spelling, read each line aloud once (repeat it only if your child asks).</p>
+      const spell = secs.map((sec, si) => [sec, si]).filter(([sec]) => ['spelling', 'science'].includes(sec.skill.subj));
+      const aloudOf = [...new Set(spell.map(([sec]) => sec.skill.subj))];
+      const aloud = spell.length ? `<h3>Read these aloud</h3><p class="ws-code" style="text-align:left">For ${aloudOf.join(' and ')}, read each line aloud once (repeat it only if your child asks).</p>
         <ol class="ws-aloud">${spell.map(([sec, si]) => sec.qs.map((q, qi) => `<li value="${starts[si] + qi + 1}">${esc(q.say)}</li>`).join('')).join('')}</ol>` : '';
       const answers = sheet.key ? `<h3>Answer key</h3>${secs.map((sec, si) => `<h3>${si + 1}. ${esc(sec.skill.name)}</h3><div class="ws-keygrid">${sec.qs.map((q, qi) => `<span><b>${starts[si] + qi + 1}.</b> ${esc(NS.fmt(q.a))}</span>`).join('')}</div>`).join('')}` : '';
       const key = aloud || answers ? `<div class="ws-page ws-key"><h2>For grown-ups · ${esc(W.dayLabel(sheet.day))}</h2><p class="ws-code" style="text-align:left">Sheet code ${esc(sheet.code)}</p>${aloud}${answers}</div>` : '';
-      const subs = new Set(secs.map(x => x.skill.subj)), subjTitle = subs.size > 1 ? 'Learning' : subs.has('spelling') ? 'Spelling' : 'Math';
+      const subs = new Set(secs.map(x => x.skill.subj)), subjTitle = subs.size > 1 ? 'Learning' : NS.subjectName([...subs][0]);
       const page = `<div class="ws-page">
         <header class="ws-head">${logo}<div><div class="ws-title">${name ? esc(name) + "'s" : 'My'} ${subjTitle} Sprouts</div><div class="ws-sub">Practice sheet · ${esc(W.dayLabel(sheet.day))}</div></div>
           <div class="ws-namebox">Name ____________<br>Finished at ________</div></header>
-        <p class="ws-tip">Write your answer in each box. Take your time and check your work!${spell.length ? ' <span class="ws-note">Grown-up: read the spelling words aloud from the last page.</span>' : ''}</p>
+        <p class="ws-tip">Write your answer in each box. Take your time and check your work!${spell.length ? ` <span class="ws-note">Grown-up: read the ${aloudOf.map(x => (x === 'spelling' ? 'spelling words' : 'science questions')).join(' and ')} aloud from the last page.</span>` : ''}</p>
         ${secs.map((sec, si) => `<section class="ws-sec c${si % 4}"><h3><span class="ws-badge">${si + 1}</span>${esc(sec.skill.name)}<span class="ws-lv">${sec.stage != null ? `Stage ${sec.stage + 1}${NS.JOURNEY.stages[sec.stage] ? ': ' + esc(NS.JOURNEY.stages[sec.stage].name) : ''}` : `Level ${sec.L}`}</span></h3><div class="ws-grid">${sec.qs.map(qHTML).join('')}</div></section>`).join('')}
         <footer class="ws-foot"><div class="ws-color">${flower}<span>All done?<br>Colour the flower!</span></div>
           <div class="ws-code">Grown-ups: Parent corner → Worksheets → Enter answers<br>Sheet code <b>${esc(sheet.code)}</b></div></footer></div>`;

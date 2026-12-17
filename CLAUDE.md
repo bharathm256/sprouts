@@ -3,8 +3,8 @@
 Read this first. `README.md` has the parent-facing instructions (testing checklist, install, worksheets).
 
 ## What this is
-An offline web app (PWA) that a parent built with Claude for **their own child** to practise **Math and Spelling,
-grades K–2**, on an **Amazon Fire tablet** (Silk browser). No accounts, no server, no ads, no tracking. All
+An offline web app (PWA) that a parent built with Claude for **their own child** to practise **Math, Spelling and Science,
+grades K–2** (Science so far: Kindergarten Animals), on an **Amazon Fire tablet** (Silk browser). No accounts, no server, no ads, no tracking. All
 progress lives in the device's `localStorage` (plus an optional copy in the parent's own Google Drive). Formerly named "Number Sprouts", renamed **Sprouts**.
 
 - **Live:** https://bharathm256.github.io/sprouts/ (GitHub Pages, `main` branch, repo root)
@@ -22,14 +22,16 @@ Everything hangs off one global `NS`. Scripts load in this order (`index.html`, 
 | `data/curriculum.js` | math skills per grade (ids, generator, Common Core std) |
 | `data/word-problems.js` | story-problem templates + interest packs (parent picks interests) |
 | `data/spelling.js` | spelling curriculum (CCSS RF/L K–2, Dolch sight words) + word lists `word\|emoji\|sentence` |
+| `data/science.js` | science curriculum (Kindergarten Animals, NGSS K-LS1-1) + the animal trait table (`word\|emoji\|fields`) |
 | `js/generators.js` | math question generators `NS.GEN[x](level, focus, p, ctx)` |
 | `js/spelling.js` | `NS.GEN.spell` – choice / chunk / tiles / keyboard by level; realistic misspellings; no-repeat picking via `ctx.recent` |
-| `js/subjects.js` | `NS.SUBJECTS` (math FIRST – worksheet codes index skills in this order), `NS.allSkills`, `NS.norm`, `NS.sameAnswer` |
+| `js/science.js` | `NS.GEN.sci` – tap-a-picture questions built from the trait table; `q.key` for no-repeat picking; a detective tip for every wrong pick |
+| `js/subjects.js` | `NS.SUBJECTS` (order: math, spelling, science – worksheet codes index skills in this order, so new subjects go LAST), `NS.allSkills`, `NS.norm`, `NS.sameAnswer` |
 | `data/journey.js` | **20 stages** per skill (4 per difficulty level), `layout: 2` |
 | `data/shop.js` | shop items (perk / avatar / garden) + avatar colour options |
 | `js/journey.js` | journey rules (stars, unlock, **one new stage per skill per day** via `rec.pd`), `restartAll`, migrations, `pickFresh`/`remember` (no repeats) |
 | `js/avatar.js` | SVG kid avatar, moods `happy/yay/sad/cheer`, item drawings (`ITEMS`), `NS.avatar.santa` (Christmas scene) |
-| `js/detective.js` | mistake detective: `NS.diag` (math), `NS.diagWord` (spelling), `NS.diagAny` |
+| `js/detective.js` | mistake detective: `NS.diag` (math), `NS.diagWord` (spelling), `NS.diagSci` (science), `NS.diagAny` |
 | `js/visuals.js` | "Show me" pictures (number line, base-ten blocks, ten frame, coins, word tiles…) |
 | `data/skins.js` | seasonal skins (`NS.SKINS`: id, `MM-DD` start/end, on/off); `NS.logic.skin` picks one by the tablet's date |
 | `js/logic.js` | coins, streak, daily goal, wilting (pure, tested) |
@@ -59,18 +61,18 @@ Key product rules (decided with the user):
   changed, the parent picks which to keep. Sync state is per device (`sprouts-drive` in localStorage), not in the save.
 
 ## Conventions / gotchas
-- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v17`) or tablets keep the cached copy.
+- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v19`) or tablets keep the cached copy.
 - **Don't use CSS `light-dark()`** – older Fire/Silk browsers don't support it (the app is light-theme only).
 - Saved data compatibility: never reorder/remove journey stages (progress is by position) – append, or bump
   `NS.JOURNEY.layout` and add a migration in `js/journey.js` (`upgradeLayout`). Never reuse shop item ids.
   Internal storage key stays `number-sprouts-v1` and backup `app` id stays `number-sprouts` (old saves/backups keep working).
-- Spelling answers are lower-case strings; math answers are numbers. Escape anything from the profile with `NS.esc`.
+- Spelling and science answers are lower-case strings; math answers are numbers. Science questions tap emoji (`q.pics`) and carry a unique `q.key`. Escape anything from the profile with `NS.esc`.
 - Story problems must not use he/she pronouns (templates repeat the name instead).
 - Emoji are used as spelling pictures (Unicode ≤ 12 preferred for older Fire OS).
 
 ## Testing
 - `./tests/run-tests.sh` – runs `tests/tests.js` with macOS's built-in JavaScript engine (`osascript -l JavaScript`).
-  **Mac only.** On other systems open `tests/tests.html` in a browser. Expect **All 162 tests passed**.
+  **Mac only.** On other systems open `tests/tests.html` in a browser. Expect **All 175 tests passed**.
 - Tests cover generators (thousands of questions per skill/level), detective cases, spelling lists, no-repeat rules,
   journeys (stars/unlock/daily rule/migrations/restart), avatar drawings, shop data, worksheets (codes, determinism,
   printing every stage), saving/backup. `js/app.js` (DOM) has no unit tests.

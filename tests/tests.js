@@ -28,6 +28,19 @@
     eq(said, 1, `the word should be spoken exactly once: "${q.say}"`);
     eq(NS.diagWord(q, q.a), null, 'detective must stay quiet on a right answer');
   };
+  const checkSci = (q, s, L) => {
+    const where = `${s.id} L${L} "${q.q}"`;
+    ok(typeof q.a === 'string' && /^[a-z]+$/.test(q.a), 'bad answer ' + where);
+    eq(q.subj, 'science', where); eq(q.mode, 'choice', where);
+    ok(q.choices.includes(q.a), 'answer not among choices ' + where);
+    eq(new Set(q.choices).size, q.choices.length, 'duplicate choices ' + where);
+    eq(q.choices.length, L === 1 ? 3 : 4, 'number of choices ' + where);
+    q.choices.forEach(c => ok(q.pics[c], `no emoji for ${c}: ${where}`));
+    ok(q.say && q.h && q.key && q.v, 'missing read-aloud text, fact, key or picture: ' + where);
+    ok(!/undefined|NaN/.test(JSON.stringify(q)), 'undefined in ' + where);
+    ok(NS.vis.render(q.v).includes('wtiles'), 'show-me picture ' + where);
+    eq(NS.diagAny(q, q.a), null, 'detective must stay quiet on a right answer');
+  };
   const gen = (s, L, f) => NS.GEN[s.gen](L, f || null, s.p || {}, { profile });
   const N = 400;
 
@@ -76,6 +89,7 @@
       const q = gen(s, L);
       ok(typeof q.q === 'string' && q.q.length > 2, 'missing question text');
       if (s.subj === 'spelling') { checkSpell(q, s, L); continue; }
+      if (s.subj === 'science') { checkSci(q, s, L); continue; }
       ok(Number.isInteger(q.a) && q.a >= 0, `bad answer ${q.a} for "${q.q}"`);
       ok(q.a < 10000, 'answer too long for the keypad: ' + q.a);
       ok(q.h, 'missing hint for ' + q.q);
@@ -520,5 +534,89 @@
   });
   test('skin: the shipped list gives christmas in December only', () => {
     eq(sk(NS.SKINS, 2026, 12, 1), 'christmas'); eq(sk(NS.SKINS, 2026, 12, 31), 'christmas'); eq(sk(NS.SKINS, 2026, 11, 30), ''); eq(sk(NS.SKINS, 2027, 1, 1), '');
+  });
+
+  /* ---------- science ---------- */
+  const SCI = ALL.find(x => x.id === 'sci-k-animals'), SC = NS.SCI, sciStages = lvl => JR.stages().filter(g => g.level === lvl);
+  const asked = q => { const o = q.op; return o.kind === 'sciName' ? [q.a] : o.kind === 'sciFood' ? q.choices.filter(c => SC.has(o.who, 'f', c)) : q.choices.filter(c => SC.has(c, o.f, o.trait)); };
+  test('science: only grade K, with one skill, added last after math and spelling', () => {
+    eq(NS.SCIENCE_CURRICULUM.map(g => g.id).join(','), 'K'); eq(NS.SUBJECTS.map(x => x.id).join(','), 'math,spelling,science');
+    eq(ALL.length, 39); eq(ALL[ALL.length - 1].id, 'sci-k-animals'); eq(ALL[ALL.length - 1].subj, 'science');
+    eq(ALL.slice(0, 38).map(x => x.id).join(','), 'k-count,k-more,k-bigger,k-add,k-sub,k-make10,k-story,g1-add,g1-sub,g1-missing,g1-three,g1-tensones,g1-tens,g1-story,g2-add,g2-sub,g2-skip,g2-place,g2-arrays,g2-money,g2-story,sp-k-first,sp-k-last,sp-k-vowel,sp-k-cvc,sp-k-sight,sp-1-digraph,sp-1-blend,sp-1-magice,sp-1-team,sp-1-endings,sp-1-sight,sp-2-team,sp-2-bossyr,sp-2-suffix,sp-2-compound,sp-2-contract,sp-2-sight');
+    eq(NS.subjectName('science'), 'Science');
+  });
+  test('sci-k-animals: exactly one choice has the asked trait', () => {
+    for (let L = 1; L <= 5; L++) for (let i = 0; i < 600; i++) {
+      const q = gen(SCI, L); eq(asked(q).join(), q.a, `L${L} ${q.q} [${q.choices}]`);
+    }
+  });
+  test('sci-k-animals: no bird with a bat, no spider for bug, no look-alike pictures in one question', () => {
+    for (let i = 0; i < 1500; i++) {
+      const q = gen(SCI, 2 + (i % 4)), o = q.op;
+      if (o.kind === 'sciMove' && o.trait === 'fly') ok(!(q.choices.includes('bat') && q.choices.includes('bird')), 'bat and bird');
+      if (o.kind === 'sciGroup' && o.trait === 'bug') ok(!q.choices.some(c => c !== q.a && ['spider', 'snail'].includes(c)), 'spider as a wrong bug');
+      NS.SCIENCE.alike.forEach(g => ok(q.choices.filter(c => g.includes(c)).length < 2, 'look-alikes: ' + q.choices));
+      eq(new Set(q.choices.map(c => q.pics[c])).size, q.choices.length, 'same picture twice: ' + q.choices);
+    }
+  });
+  test('sci-k-animals: the detective names the mistake for every wrong choice, without giving the answer away', () => {
+    for (let L = 1; L <= 5; L++) for (let i = 0; i < 400; i++) {
+      const q = gen(SCI, L);
+      q.choices.filter(c => c !== q.a).forEach(c => {
+        const d = NS.diagAny(q, c);
+        ok(d && d.m && NS.MISTAKE_NAMES[d.k] && /^sci/.test(d.k) && !NS.FOCUS[d.k], `no tip for ${c}: ${q.q}`);
+        ok(!/undefined|NaN/.test(d.m), d.m);
+        if (!new RegExp(`\\b${q.a}\\b`, 'i').test(q.q)) ok(!new RegExp(`\\b${q.a}\\b`, 'i').test(d.m), `tip gives away "${q.a}": ${d.m} / ${q.q}`);
+      });
+    }
+  });
+  test('sci-k-animals: every level has at least 30 different questions', () => {
+    for (let L = 1; L <= 5; L++) { const keys = new Set(); for (let i = 0; i < 4000; i++) keys.add(gen(SCI, L).key); ok(keys.size >= 30, `L${L}: ${keys.size}`); eq(keys.size, SC.specs[L].length, `L${L} reaches every question`); }
+  });
+  test('sci-k-animals: a stage never repeats a question', () => {
+    JR.stages().forEach(stg => { for (let run = 0; run < 25; run++) {
+      const recent = [], keys = [];
+      for (let i = 0; i < stg.questions; i++) { const q = NS.pickFresh(() => gen(SCI, stg.level), recent); NS.remember(recent, q); keys.push(q.key); }
+      eq(new Set(keys).size, keys.length, `L${stg.level}: ${keys}`);
+    } });
+  });
+  test('sci-k-animals: with ctx.recent the first questions are all different', () => {
+    for (let L = 1; L <= 5; L++) {
+      const recent = [], keys = [], n = Math.min(SC.specs[L].length, 60);
+      for (let i = 0; i < n; i++) { const q = NS.GEN.sci(L, null, SCI.p, { recent }); NS.remember(recent, q); keys.push(q.key); }
+      eq(new Set(keys).size, n, `L${L}`);
+    }
+  });
+  test('sci-k-animals: question keys are used for no-repeat picking, other questions keep theirs', () => {
+    const q = gen(SCI, 3); eq(NS.questionKey(q), q.key);
+    eq(NS.questionKey({ q: '2 + 3 = ?', a: 5 }), '2 + 3 = ?|""');
+    eq(NS.questionKey({ q: 'x', a: 'cat', v: { t: 'word', word: 'cat' } }), 'w:cat');
+  });
+  test('sci-k-animals: emoji are old enough for older tablets', () => {
+    const OK = new Set([...'🐄🐖🐑🐔🐴🐐🦆🐶🐱🐰🐹🐟🐢🐭🦁🐘🐒🦒🦓🐻🐯🐊🐍🐸🐧🐨🐼🐳🐬🦈🐙🦀🦉🦅🐦🦇🐝🦋🐜🐞🕷🐌🐛🦗🦎🦔🐿🦌🌿🥕🍌🧀🍯🍖🥜🍃🌸🌽🍎'].map(c => c.codePointAt(0)));
+    const used = NS.SCIENCE.animals.map(l => l.split('|')[1]).concat(Object.values(NS.SCIENCE.foods));
+    used.forEach(e => [...e.replace(/️/g, '')].forEach(c => ok(OK.has(c.codePointAt(0)), 'emoji not on the list: ' + e)));
+    [0x1F99C, 0x1F9A8, 0x1FAB9, 0x1F9A2].forEach(c => ok(!used.some(e => e.codePointAt(0) === c), 'too new: ' + c.toString(16)));
+  });
+  test('worksheet: science stage sheet is repeatable, has a read-aloud page, circles pictures and marks answers', () => {
+    const mk = () => WS.encode({ seed: 321, items: [{ id: 'sci-k-animals', L: 1, n: 6, stage: 0 }] });
+    eq(mk(), mk());
+    const sheet = { code: mk(), day: '2026-12-05', key: true }, secs = WS.questions(sheet.code, profile), h = WS.html(sheet, secs, profile);
+    eq(secs[0].qs.length, 6); eq(new Set(secs[0].qs.map(q => q.key)).size, 6);
+    eq(WS.html(sheet, WS.questions(sheet.code, profile), profile), h, 'same sheet every time');
+    ok(h.includes('Read these aloud') && h.includes('For science,'), 'read-aloud page'); ok(h.includes('Maya\'s Science Sprouts'), 'title');
+    secs[0].qs.forEach(q => { ok(h.includes(NS.esc(q.say)), 'read-aloud text'); ok(h.includes(NS.esc(q.q)), 'question text'); q.choices.forEach(c => ok(h.includes(`<i></i>${q.pics[c]}`), 'circle with emoji')); });
+    ok(h.includes('ws-choices pics') && h.includes('Answer key'), 'pictures and key'); ok(!h.includes('Circle the right spelling'), 'no spelling wording');
+    ok(!/Math/.test(h), 'nothing says Math');
+    const g = WS.grade(secs, secs[0].qs.map(q => q.a)); eq(g.right, 6); eq(g.total, 6);
+    ok(WS.label(secs[0].qs[0]).includes(secs[0].qs[0].q), 'marking label');
+  });
+  test('worksheet: a mixed sheet reads both spelling and science aloud and is titled Learning', () => {
+    const sheet = { code: WS.encode({ seed: 9, items: [{ id: 'sp-k-sight', L: 1, n: 3 }, { id: 'sci-k-animals', L: 4, n: 3 }] }), day: '2026-12-05' };
+    const h = WS.html(sheet, WS.questions(sheet.code, profile), profile);
+    ok(h.includes('For spelling and science,'), 'intro'); ok(h.includes('Learning Sprouts'), 'title'); ok(h.includes('spelling words and science questions'), 'tip');
+  });
+  test('worksheet: old math and spelling codes are unchanged by adding science', () => {
+    eq(WS.encode({ seed: 42, items: [{ id: 'sp-1-digraph', L: 3, n: 6 }] }), '000016-' + (ALL.findIndex(x => x.id === 'sp-1-digraph')).toString(36).toUpperCase().padStart(2, '0') + '36');
   });
 })();
