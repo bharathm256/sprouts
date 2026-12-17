@@ -769,7 +769,7 @@
     for (let i = 0; i < 300; i++) for (let L = 1; L <= 5; L++) { ok(!/^sci:(pname|part|grow|pfood|where|season):/.test(NS.GEN.sci(L, null, SCI.p, null).key), 'animals'); ok(!/^sci:(pname|part|grow|pfood|where|season):/.test(NS.GEN.sci(L, null, LIV.p, null).key), 'living'); }
   });
   test('sci-k-plants: emoji are old enough for older tablets, and the part drawings are safe SVG', () => {
-    const OK = new Set([...'🌳🌸🌿🌵🌻🌷🌲🌴🌹🌱☘🌾🌰🍎🍌🍓🍇🍊🍒🍐🍉🥬🥦🥕🌽🥜☀🍂⛄'].map(c => c.codePointAt(0)));
+    const OK = new Set([...'🌳🌸🌿🌵🌻🌷🌲🌴🌹🌱☘🌾🌰🍚🍎🍌🍓🍇🍊🍒🍐🍉🥬🥦🥕🌽🥜☀🍂⛄'].map(c => c.codePointAt(0)));
     const used = PD.names.concat(PD.foods, PD.where, PD.seasons).map(l => l.split('|')[1]).concat(Object.values(PD.growEmoji));
     used.forEach(e => [...e.replace(/️/g, '')].forEach(c => ok(OK.has(c.codePointAt(0)), 'emoji not on the list: ' + e)));
     [0x1FAB7, 0x1FAB4, 0x1FAB5, 0x1FAD1, 0x1FADB].forEach(c => ok(!used.some(e => e.codePointAt(0) === c), 'too new: ' + c.toString(16)));
@@ -870,7 +870,7 @@
     for (let i = 0; i < 300; i++) for (let L = 1; L <= 5; L++) { ['animals', 'living', 'plants'].forEach(t => ok(!SKEY.test(NS.GEN.sci(L, null, { topic: t }, null).key), t)); }
   });
   test('sci-k-senses: emoji are old enough for older tablets', () => {
-    const OK = new Set([...'👀👂👃👄🤲✋👅🦶🦷🥁🎺🚒⛈📢🐭🐌🤫📖🐟🔥☀🌋🍲🧊🍦⛄❄🧸🐰🧦🧣☁🧱🥥🍍🌵🍬🍰🍯🍪🍋🥒🍏🧼🛁🛌😴🌙🍎🥕🥦🍌💧☕👒⚽👟🚲🚗📺🎮🌈🌸🍭🍩🍟🥤🧤🥾'].map(c => c.codePointAt(0)));
+    const OK = new Set([...'👀👂👃👄🤲✋👅🦶🦷🥁🎺🚒⛈📢🐭🐌🤫📖🐟🔥☀🌋🍲🧊🍦⛄❄🧸🐰🧦🧣☁🧱🥥🍍🌵🍬🍰🍯🍪🍋🥒🍏🧼🛁🛌😴🌙🍎🥕🥦🍌💧☕👒⚽👟🚲🚗📺🎮🌈🌸🍭🍩🍟🥤🧃🧤🥾'].map(c => c.codePointAt(0)));
     const used = SD.body.concat(SD.senses, SD.feel, SD.safe).map(l => l.split('|')).map(f => (SD.senses.includes(f.join('|')) ? f[2] : f[1]));
     used.forEach(e => [...e.replace(/️/g, '')].forEach(c => ok(OK.has(c.codePointAt(0)), 'emoji not on the list: ' + e)));
     [0x1FAB6, 0x1FAA8, 0x1FAA5, 0x1FAC1, 0x1FAC0].forEach(c => ok(!used.some(e => e.codePointAt(0) === c), 'too new: ' + c.toString(16)));
@@ -1064,5 +1064,33 @@
   });
   test('worksheet: old math and spelling codes are unchanged by adding science', () => {
     eq(WS.encode({ seed: 42, items: [{ id: 'sp-1-digraph', L: 3, n: 6 }] }), '000016-' + (ALL.findIndex(x => x.id === 'sp-1-digraph')).toString(36).toUpperCase().padStart(2, '0') + '36');
+  });
+  const sciSkills = ALL.filter(x => x.gen === 'sci');
+  const sciTexts = q => [q.q, q.h, q.v && q.v.rule].concat(Object.values((q.op && q.op.tips) || {})).filter(t => typeof t === 'string');
+  test('science wording: no "a corn", no lower-case tv, no "Nuts is"', () => {
+    sciSkills.forEach(sk => { for (let L = 1; L <= 5; L++) for (let i = 0; i < 400; i++) {
+      sciTexts(gen(sk, L)).forEach(t => {
+        ok(!/\b(a|an) (corn|broccoli|lettuce|rice|candy|grass|wheat)\b/i.test(t), 'article: ' + t);
+        ok(!/\btv\b/.test(t), 'tv: ' + t); ok(!/\b(Nuts|Leaves) is\b/.test(t), 'plural: ' + t);
+      });
+    } });
+    const D = NS.SCIENCE; ok(D.noArt.includes('rice') && D.display.tv === 'TV' && D.plural.includes('nuts'), 'shared word lists');
+  });
+  test('science data: 🌾 is only wheat, rice is 🍚', () => {
+    const hits = JSON.stringify(NS.SCIENCE).match(/[^"]{0,12}🌾[^"]{0,6}/g) || [];
+    eq(hits.length, 1); ok(hits[0].startsWith('wheat|🌾'), hits[0]); ok(NS.SCIENCE.plants.where.some(l => l.startsWith('rice|🍚')), 'rice');
+  });
+  test('science senses: the two best-drink questions only offer soda, juice and tea as wrong picks', () => {
+    const qs = NS.SCIENCE.senses.safeQs.filter(l => l.startsWith('water|')); eq(qs.length, 2);
+    qs.forEach(l => eq(l.split('|')[2], 'soda,juice,tea'));
+    ['soda', 'juice', 'tea'].forEach(id => ok(NS.SCIENCE.senses.safe.some(l => l.startsWith(id + '|')), id));
+  });
+  test('science animals: no bug, spider, elephant or shark has smooth skin', () => {
+    SC.animals.forEach(a => { if (a.tr.g && (a.tr.g.p.concat(a.tr.g.s).includes('bug') || a.w === 'spider') || ['elephant', 'shark'].includes(a.w)) ok(!(a.tr.c.p.concat(a.tr.c.s)).includes('skin'), a.w + ' has skin'); });
+    for (let i = 0; i < 800; i++) sciTexts(gen(SCI, 4)).forEach(t => ok(!/(bee|butterfly|ant|ladybug|spider|caterpillar|cricket|elephant|shark)\b.* has smooth skin/i.test(t), t));
+  });
+  test('science living: no missing-need question says stuck or box', () => {
+    NS.SCIENCE.living.missing.forEach(l => ok(!/stuck|box/i.test(l), l));
+    for (let i = 0; i < 300; i++) { const q = gen(LIV, 5); ok(!/stuck|box/i.test(q.q), q.q); }
   });
 })();

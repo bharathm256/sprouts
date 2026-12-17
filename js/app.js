@@ -230,7 +230,7 @@
           ${prompt}
           ${input}
           ${fb ? `<div class="fb ${fb[0]}" role="status">${fb[0] === 'det' ? LENS : ''}<div>${fb[1]}</div></div>` : ''}
-          ${fb && (fb[0] === 'det' || fb[0] === 'retry') ? `<div class="row">${choice ? '' : '<button class="buy" data-retry>Try again</button>'}<button class="back" data-reveal>Show me the answer</button></div>` : ''}
+          ${fb && (fb[0] === 'det' || fb[0] === 'retry') ? `<div class="row">${choice && q.subj !== 'science' ? '' : '<button class="buy" data-retry>Try again</button>'}<button class="back" data-reveal>Show me the answer</button></div>` : ''}
           ${fb && fb[0] === 'ok' ? '<button class="buy" data-next style="align-self:flex-start">Next ›</button>' : ''}
           ${fb && fb[0] === 'no' ? V.render(q.v) + `<button class="buy" data-next style="align-self:flex-start">${P.review && P.rq >= 5 ? 'Finish watering' : 'Next question'}</button>` : ''}
         </div><div class="buddy ${P.mood || 'happy'}${P.anim ? ' anim' : ''}" id="buddy">${buddyHTML()}</div></div>

@@ -24,7 +24,7 @@ has no accounts or ads, and keeps everything on the tablet (plus your own Google
 ./tests/run-tests.sh
 ```
 This checks every skill at every level (thousands of generated questions), the mistake detective,
-story problems, spelling word lists (well-formed, no answer showing on screen, believable wrong choices), scoring, streaks, wilting, journeys (stars, unlocking, releasing new stages), no repeated words, avatar drawings, worksheets (codes, repeatable questions, marking, which day gets the credit) and backup/restore. It should finish with **All 224 tests passed**.
+story problems, spelling word lists (well-formed, no answer showing on screen, believable wrong choices), scoring, streaks, wilting, journeys (stars, unlocking, releasing new stages), no repeated words, avatar drawings, worksheets (codes, repeatable questions, marking, which day gets the credit) and backup/restore. It should finish with **All 229 tests passed**.
 You can also open `tests/tests.html` in any browser.
 
 ## 2. Try it on the Mac
@@ -77,7 +77,7 @@ This is perfect for testing, but it only works while the Mac is serving it, and 
 | Spelling stages 3–4 / 5 | Letter tiles, then the full alphabet keyboard |
 | Learn → **Science** → Animals | Heading "Kindergarten science", no grade picker, an Animals card, a Living things card, a Plants card, a Five senses and my body card and a Weather, seasons and sky card |
 | Science stage 1 (Animals, Living things, Plants, Five senses or Weather, seasons and sky) | The question is read aloud, 3 big pictures to tap (no words) |
-| Tap a wrong picture | It fades, the detective gives an animal tip, no *Try again* button; a second wrong tap shows the answer |
+| Tap a wrong picture | It fades, the detective gives a tip, and *Try again* / *Show me the answer* appear; a second wrong tap shows the answer |
 | Learn → Science → **Living things**, stage 1 | "Which one is alive?" with 3 pictures; a wrong tap gives a tip that doesn't name the answer, a right tap shows a fact |
 | Learn → Science → **Plants**, stage 1 | "Tap the cactus." style question with 3 plant pictures (no words) |
 | Learn → Science → **Five senses and my body**, stage 1 | "Tap the nose." style question with 3 body-part pictures (no words) |

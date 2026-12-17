@@ -3,6 +3,7 @@
   Kindergarten, topic Animals (NGSS K-LS1-1). The generator in js/science.js builds every question and wrong choice from this table.
   Each animal:  word|emoji|fields   (fields: letter:value,value;...)
     s sound   m how it moves   b baby name   h home   f food   c body covering   g group   t awake in the day or at night
+  c body covering: fur, feathers and scales are asked; skin, outer (bugs), wrinkly (elephant), rough (shark), shell and spines only appear as wrong choices.
   A value ending in ? is also true but is never asked, so it never shows up as a wrong choice (a duck "flies", a chicken "flies?").
   Emoji are Unicode 10 or older so older Fire tablets can draw them.
 */
@@ -33,7 +34,7 @@ NS.SCIENCE = {
     'turtle|🐢|m:crawl,swim;h:shell,pond;c:shell;g:reptile',
     'mouse|🐭|s:squeak;m:run,hop?;h:burrow;f:cheese,nuts,corn;c:fur;g:mammal;t:night',
     'lion|🦁|s:roar;m:run;h:grassland;f:meat;c:fur;g:mammal',
-    'elephant|🐘|s:trumpet;m:walk,swim?;h:grassland;f:grass,leaves,apple,banana,carrot;c:skin,fur?;g:mammal;t:day',
+    'elephant|🐘|s:trumpet;m:walk,swim?;h:grassland;f:grass,leaves,apple,banana,carrot;c:wrinkly,fur?;g:mammal;t:day',
     'monkey|🐒|m:climb,swim?;h:tree;f:banana,apple,nuts;c:fur;g:mammal;t:day',
     'giraffe|🦒|m:walk;h:grassland;f:leaves;c:fur;g:mammal;t:day',
     'zebra|🦓|m:run;h:grassland;f:grass;c:fur;g:mammal;t:day',
@@ -47,21 +48,21 @@ NS.SCIENCE = {
     'panda|🐼|m:walk;h:forest;f:leaves;c:fur;g:mammal',
     'whale|🐳|m:swim;h:ocean;c:skin;g:mammal',
     'dolphin|🐬|m:swim;h:ocean;f:fish;c:skin;g:mammal',
-    'shark|🦈|m:swim;h:ocean;f:fish,meat;c:skin,scales?;g:fish',
+    'shark|🦈|m:swim;h:ocean;f:fish,meat;c:rough,scales?;g:fish',
     'octopus|🐙|m:swim;h:ocean;c:skin;g:sea animal',
     'crab|🦀|m:crawl,swim?;h:ocean;c:shell;g:sea animal',
     'owl|🦉|s:hoot;m:fly;h:tree;f:meat;c:feathers;g:bird;t:night',
     'eagle|🦅|m:fly;h:nest;f:fish,meat;c:feathers;g:bird;t:day',
     'bird|🐦|s:tweet;m:fly,hop?;h:nest;c:feathers;g:bird;t:day',
     'bat|🦇|m:fly;h:cave;c:fur;g:mammal;t:night',
-    'bee|🐝|s:buzz;m:fly;h:hive;f:flower;c:skin,fur?;g:bug;t:day',
-    'butterfly|🦋|m:fly;h:garden;f:flower;c:skin;g:bug;t:day',
-    'ant|🐜|m:crawl;h:anthill;c:skin;g:bug',
-    'ladybug|🐞|m:fly,crawl;h:leaf;c:skin;g:bug;t:day',
-    'spider|🕷️|m:crawl;h:web;c:skin,fur?;g:eight-legged,bug?',
+    'bee|🐝|s:buzz;m:fly;h:hive;f:flower;c:outer,fur?;g:bug;t:day',
+    'butterfly|🦋|m:fly;h:garden;f:flower;c:outer;g:bug;t:day',
+    'ant|🐜|m:crawl;h:anthill;c:outer;g:bug',
+    'ladybug|🐞|m:fly,crawl;h:leaf;c:outer;g:bug;t:day',
+    'spider|🕷️|m:crawl;h:web;c:outer,fur?;g:eight-legged,bug?',
     'snail|🐌|m:crawl;h:shell;f:leaves;c:shell;g:shell animal,bug?',
-    'caterpillar|🐛|m:crawl;h:leaf;f:leaves;c:skin,fur?;g:bug',
-    'cricket|🦗|s:chirp;m:hop;h:grass;c:skin;g:bug',
+    'caterpillar|🐛|m:crawl;h:leaf;f:leaves;c:outer,fur?;g:bug',
+    'cricket|🦗|s:chirp;m:hop;h:grass;c:outer;g:bug',
     'lizard|🦎|m:crawl,run;h:rock;c:scales;g:reptile',
     'hedgehog|🦔|m:walk;h:burrow;c:spines;g:mammal;t:night',
     'squirrel|🐿️|m:hop,climb;h:tree;f:nuts;c:fur;g:mammal;t:day',
@@ -71,10 +72,13 @@ NS.SCIENCE = {
   foods: { grass: '🌿', carrot: '🥕', banana: '🍌', fish: '🐟', cheese: '🧀', honey: '🍯', meat: '🍖', nuts: '🥜', leaves: '🍃', flower: '🌸', corn: '🌽', apple: '🍎' },
   // pictures that look alike never share one question
   alike: [['lion', 'tiger', 'cat'], ['mouse', 'hamster'], ['fish', 'shark', 'dolphin', 'whale'], ['ant', 'ladybug', 'bee', 'cricket'], ['bear', 'panda', 'koala'], ['grass', 'leaves'], ['snake', 'lizard', 'crocodile'], ['cow', 'sheep', 'goat']],
-  // how to say things in a sentence
+  // how to say things in a sentence: words with no "a" in front, words that are plural, and words shown in capitals
+  noArt: ['corn', 'broccoli', 'lettuce', 'rice', 'candy', 'grass', 'wheat'],
+  plural: ['nuts', 'leaves'],
+  display: { tv: 'TV' },
   homes: { barn: 'in a barn', pond: 'in a pond', ocean: 'in the ocean', doghouse: 'in a doghouse', house: 'in a house', burrow: 'in a hole', cage: 'in a cage', shell: 'in a shell', grassland: 'on the grassland', tree: 'in a tree', den: 'in a den', river: 'in a river', ice: 'on the ice', forest: 'in the forest', cave: 'in a cave', nest: 'in a nest', hive: 'in a hive', garden: 'in a garden', anthill: 'in an anthill', leaf: 'on a leaf', web: 'in a web', grass: 'in the grass', rock: 'under a rock' },
   verbs: { walk: 'walks', run: 'runs', fly: 'flies', swim: 'swims', hop: 'hops', crawl: 'crawls', climb: 'climbs', slither: 'slithers' },
-  covers: { fur: 'fur', feathers: 'feathers', scales: 'scales', skin: 'smooth skin', shell: 'a hard shell', spines: 'sharp spines' },
+  covers: { fur: 'fur', feathers: 'feathers', scales: 'scales', skin: 'smooth skin', outer: 'a tough outer covering', wrinkly: 'thick, wrinkly skin', rough: 'rough skin', shell: 'a hard shell', spines: 'sharp spines' },
   groups: { bird: 'a bird', fish: 'a fish', bug: 'a bug', mammal: 'a mammal', reptile: 'a reptile', amphibian: 'an amphibian', 'sea animal': 'a sea animal', 'eight-legged': 'an animal with eight legs', 'shell animal': 'an animal with a shell' },
   // short clues toward the right answer, by what is asked
   clues: {
@@ -139,7 +143,7 @@ NS.SCIENCE = {
       'dog|The dog has nothing to eat. What does the dog need?|food|A dog needs food to get energy and grow.',
       'rabbit|It is raining and the rabbit has nowhere to hide. What does the rabbit need?|shelter|A rabbit needs shelter to stay safe and dry.',
       'cat|The cat is very thirsty. What does the cat need?|water|A cat needs water to drink.',
-      'bird|The bird is stuck in a tight, closed box. What does the bird need?|air|A bird needs air to breathe.',
+      'bird|The bird takes a big breath before it sings. What does the bird need to breathe?|air|A bird needs air to breathe.',
       'horse|The horse has nothing to eat in the field. What does the horse need?|food|A horse needs food to get energy and grow.',
       'cow|The cow is very thirsty. What does the cow need?|water|A cow needs water to drink.',
       'duck|A cold wind is blowing and the duck has nowhere warm to go. What does the duck need?|shelter|A duck needs shelter to stay safe and warm.'
@@ -213,7 +217,7 @@ NS.SCIENCE = {
     ],
     foodKinds: { fruit: 'a fruit', vegetable: 'a vegetable', seed: 'a seed we eat', root: 'a root we eat' },
     where: [
-      'cactus|🌵|in the hot, dry desert|a', 'palm|🌴|on a sunny beach|a', 'pine|🌲|on cold, snowy mountains|a', 'rice|🌾|in a wet, flooded field|a',
+      'cactus|🌵|in the hot, dry desert|a', 'palm|🌴|on a sunny beach|a', 'pine|🌲|on cold, snowy mountains|a', 'rice|🍚|in a wet, flooded field|a',
       'tulip|🌷|in a spring garden|', 'sunflower|🌻|in a sunny field|', 'rose|🌹|in a garden|', 'clover|☘️|on a lawn|'
     ],
     seasons: [
@@ -312,7 +316,7 @@ NS.SCIENCE.senses = {
     'bike|🚲|A bike is fun to ride.', 'car|🚗|A car takes you places.', 'tv|📺|A TV is for watching shows.', 'game|🎮|A game is fun to play.', 'drum|🥁|A drum is loud.',
     'sun|☀️|The sun is bright in the day.', 'rainbow|🌈|A rainbow shows up after rain.', 'flower|🌸|A flower smells nice.',
     'candy|🍭|Candy is a sweet treat for once in a while.', 'donut|🍩|A donut is a sweet treat for once in a while.', 'fries|🍟|Fries are a salty treat for once in a while.',
-    'cookie|🍪|A cookie is a sweet treat for once in a while.', 'soda|🥤|Soda is a sugary drink.', 'cake|🍰|Cake is a treat for a birthday.',
+    'cookie|🍪|A cookie is a sweet treat for once in a while.', 'soda|🥤|Soda is full of sugar, so it is not the best drink for your body.', 'juice|🧃|Juice has lots of sugar, so it is not the best drink for your body.', 'cake|🍰|Cake is a treat for a birthday.',
     'ice|🧊|Ice is cold.', 'icecream|🍦|Ice cream is cold.',
     'gloves|🧤|Gloves keep your hands warm.', 'boots|🥾|Boots keep your feet dry.', 'scarf|🧣|A scarf keeps your neck warm.'
   ],
@@ -322,7 +326,7 @@ NS.SCIENCE.senses = {
     'moon|Which one tells you it is time for bed?|sun,rainbow,flower',
     'apple|Which one is a healthy snack?|candy,donut,fries,cookie', 'carrot|Which one is a healthy snack to crunch on?|candy,donut,fries,cookie',
     'broccoli|Which one is a healthy food to eat with dinner?|candy,donut,fries,cookie', 'banana|Which one is a healthy snack to peel and eat?|candy,donut,fries,cookie',
-    'water|What is the best drink when you are thirsty?|soda,cake,fries', 'water|What should you drink after running and playing?|soda,cake,cookie',
+    'water|What is the best drink when you are thirsty?|soda,juice,tea', 'water|What should you drink after running and playing?|soda,juice,tea',
     'fire|Which one should you never touch?|ball,teddy,flower,book', 'tea|Which hot drink is only for grown-ups to carry?|ball,teddy,ice',
     'soup|Which one needs to cool down before you eat it?|icecream,apple,carrot', 'hat|What helps keep the sun off your face?|gloves,boots,scarf'
   ],

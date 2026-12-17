@@ -15,7 +15,8 @@
 (function () {
   const { R } = NS, D = NS.SCIENCE;
   const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const art = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
+  // no "a" before words in D.noArt; D.display spells a few words for reading (tv -> TV)
+  const art = w => (D.noArt.includes(w) ? '' : (/^[aeiou]/.test(w) ? 'an ' : 'a ')) + (D.display[w] || w);
   const cap = s => s[0].toUpperCase() + s.slice(1);
 
   // parse the table: tr[field] = { p: [asked values], s: [true but never asked] }
@@ -75,7 +76,7 @@
     else if (sp.kind === 'sciMove') m = `${cap(art(d))} ${D.verbs[prim(d, 'm')[0]]}.`;
     else if (sp.kind === 'sciBaby') m = `${cap(art(d))}'s baby is called ${art(prim(d, 'b')[0])}.`;
     else if (sp.kind === 'sciHome') m = `${cap(art(d))} lives ${D.homes[prim(d, 'h')[0]]}.`;
-    else if (sp.kind === 'sciFood') m = `${cap(d)} is food for ${art(animals.find(x => prim(x.w, 'f').includes(d)).w)}.`;
+    else if (sp.kind === 'sciFood') m = `${cap(d)} ${D.plural.includes(d) ? 'are' : 'is'} food for ${art(animals.find(x => prim(x.w, 'f').includes(d)).w)}.`;
     else if (sp.kind === 'sciCover') m = `${cap(art(d))} has ${D.covers[prim(d, 'c')[0]]}.`;
     else if (sp.kind === 'sciGroup') m = `${cap(art(d))} is ${D.groups[prim(d, 'g')[0]]}.`;
     else m = `${cap(art(d))} is awake ${prim(d, 't')[0] === 'night' ? 'at night' : 'in the day'}.`;
@@ -168,7 +169,6 @@
   // ---------- topic: plants ----------
   const PL = D.plants, split = l => l.split('|');
   const pnames = {}; PL.names.forEach(l => { const [w, e] = split(l); pnames[w] = e; });
-  const noArt = ['grass', 'wheat'], that = w => (noArt.includes(w) ? w : art(w));
   const pAlike = (a, b) => PL.alike.some(g => g.includes(a) && g.includes(b));
   const sequences = {}; PL.grow.forEach(l => { const [id, st] = split(l); sequences[id] = st.split(','); });
   const foods = PL.foods.map(l => { const [w, e, k] = split(l), tr = { p: [], s: [] }; k.split(',').forEach(x => (x.endsWith('?') ? tr.s : tr.p).push(x.replace('?', ''))); return { w, e, tr }; });
@@ -179,7 +179,7 @@
   const ORDER = ['first', 'second', 'third', 'last'];
   const plantSpecs = { 1: [], 2: [], 3: [], 4: [], 5: [] };
   const padd = (L, kind, key, sp) => plantSpecs[L].push(Object.assign({ L, kind, key }, sp));
-  PL.names.forEach(l => { const w = split(l)[0]; padd(1, 'sciPlantName', `sci:pname:${w}`, { a: w, q: `Tap the ${w}.`, fact: `This is ${that(w)}.` }); });
+  PL.names.forEach(l => { const w = split(l)[0]; padd(1, 'sciPlantName', `sci:pname:${w}`, { a: w, q: `Tap the ${w}.`, fact: `This is ${art(w)}.` }); });
   Object.keys(PL.parts).forEach(w => padd(2, 'sciPart', `sci:part:tap:${w}`, { a: w, q: `Tap the ${w}.`, fact: PL.partInfo[w], tap: true }));
   PL.partQs.forEach((l, i) => { const [w, q] = split(l); padd(2, 'sciPart', `sci:part:do${i}:${w}`, { a: w, q, fact: PL.partInfo[w] }); });
   Object.keys(sequences).forEach(id => {
@@ -200,7 +200,7 @@
     let cands, picOfW, tip;
     if (sp.kind === 'sciPlantName') {
       cands = PL.names.map(l => split(l)[0]).filter(x => x !== a); picOfW = w => pnames[w];
-      tip = d => `That is ${that(d)}. ${PL.clues.sciPlantName}`;
+      tip = d => `That is ${art(d)}. ${PL.clues.sciPlantName}`;
     } else if (sp.kind === 'sciPart') {
       cands = Object.keys(PL.parts).filter(x => x !== a); picOfW = w => PL.parts[w];
       tip = d => `${PL.partInfo[d]} ${PL.clues[sp.tap ? 'sciPartTap' : 'sciPart']}`;
