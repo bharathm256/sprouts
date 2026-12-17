@@ -1,15 +1,16 @@
 /*
   SCIENCE QUESTION GENERATOR  –  NS.GEN.sci(L, focus, p, ctx)
-  Four topics, chosen by p.topic: 'animals' (the default) uses the animal table in data/science.js; 'living' uses D.living (living things
-  and what they need); 'plants' uses D.plants; 'senses' uses D.senses. A science question looks like:
+  Five topics, chosen by p.topic: 'animals' (the default) uses the animal table in data/science.js; 'living' uses D.living (living things
+  and what they need); 'plants' uses D.plants; 'senses' uses D.senses; 'weather' uses D.weather. A science question looks like:
     { q: question, a: answer (lower-case word), subj: 'science', mode: 'choice', choices: [words], pics: { word: emoji },
-      key: unique id for no-repeat picking, pic: emoji the question is about (optional), say: read aloud, h: a science fact,
+      key: unique id for no-repeat picking, pic: emoji the question is about (optional; the weather chart on level 5 of weather), say: read aloud, h: a science fact,
       op: { k: 'sci', kind, f, trait, who, tips } for the mistake detective (tips: a short tip for each wrong choice), v: "Show me" picture,
       names: { id: readable words } only when an answer id is not a plain word (level 4 of senses) }
   Animals, level 1 names the animal; 2 sounds and moves; 3 babies and homes; 4 food and body covering; 5 groups and day or night.
   Living things, level 1 alive or not alive; 2 the same with tricky pictures; 3 what animals need; 4 what plants need; 5 what happens when a need is missing.
   Plants, level 1 names plants; 2 plant parts (SVG drawings); 3 seed to plant; 4 food from plants; 5 where plants grow and plants in each season.
   Five senses, level 1 body parts; 2 which sense or body part; 3 describing words (loud, hot, soft, sweet); 4 which two senses; 5 staying healthy and safe.
+  Weather, level 1 names the weather; 2 what to wear or bring; 3 the four seasons; 4 day and night, sun and shade; 5 storm safety and a 4-day weather chart.
 */
 (function () {
   const { R } = NS, D = NS.SCIENCE;
@@ -293,9 +294,79 @@
     return o;
   }
 
+  // ---------- topic: weather, seasons and sky ----------
+  const WD = D.weather, wAlike = (a, b) => WD.alike.some(g => g.includes(a) && g.includes(b));
+  const weathers = WD.names.map(spl).map(([w, e, r]) => ({ w, e, r })), weatherBy = {}; weathers.forEach(x => { weatherBy[x.w] = x; });
+  const numbers = WD.numbers.map(spl).map(([w, e]) => ({ w, e })), numPics = {}, numIds = numbers.map(x => x.w); numbers.forEach(x => { numPics[x.w] = x.e; });
+  const lineTable = lines => { const t = {}; lines.map(spl).forEach(([w, e, r]) => { t[w] = { e, r }; }); return t; };
+  const wearBy = lineTable(WD.wear), skyBy = lineTable(WD.sky), stormBy = lineTable(WD.storm);
+  const weatherSpecs = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+  // one question like a senses one, plus an optional picture the question is about (the weather chart)
+  const wadd = (L, kind, key, a, q, fact, ids, pics, tips, pic) => weatherSpecs[L].push({ L, kind, key, a, q, fact, cands: ids.filter(x => x !== a), pics, tips, pic });
+  const weatherIds = weathers.map(x => x.w), weatherPics = {}, weatherTips = {};
+  weathers.forEach(x => { weatherPics[x.w] = x.e; weatherTips[x.w] = `${x.r} ${WD.clues.sciWeather}`; });
+  weatherIds.forEach(w => wadd(1, 'sciWeather', `sci:wname:tap:${w}`, w, `Tap the ${w} one.`, weatherBy[w].r, weatherIds, weatherPics, weatherTips));
+  WD.nameQs.forEach((l, i) => { const [w, q] = spl(l); wadd(1, 'sciWeather', `sci:wname:do${i}:${w}`, w, q, weatherBy[w].r, weatherIds, weatherPics, weatherTips); });
+  // levels 2, 4 and 5 (storms): the right id, a question and three wrong ids, all from one table of ids with a picture and a line
+  const pickQs = (L, kind, prefix, qs, by, clue) => qs.forEach((l, i) => {
+    const [a, q, wrong] = spl(l), ids = wrong.split(','), pics = { [a]: by[a].e }, tips = {};
+    ids.forEach(w => { pics[w] = by[w].e; tips[w] = `${by[w].r} ${clue}`; });
+    wadd(L, kind, `sci:${prefix}:${i}:${a}`, a, q, by[a].r, ids.concat(a), pics, tips);
+  });
+  pickQs(2, 'sciWear', 'wear', WD.wearQs, wearBy, WD.clues.sciWear);
+  // the seasons, their pictures and facts are read from the Plants data
+  const seasonIds = seasons.map(x => x.w), seasonPics = {}; seasons.forEach(x => { seasonPics[x.w] = x.e; });
+  const seasonTips = clue => { const t = {}; seasons.forEach(x => { t[x.w] = `${x.r} ${clue}`; }); return t; };
+  WD.seasonOrder.forEach((s, i, o) => {
+    const next = o[(i + 1) % o.length], prev = o[(i + o.length - 1) % o.length];
+    wadd(3, 'sciSeasons', `sci:wseason:after:${s}`, next, `What season comes after ${s}?`, `${sBy2[next].r} ${cap(next)} comes after ${s}.`, seasonIds, seasonPics, seasonTips(WD.clues.sciSeasonOrder));
+    wadd(3, 'sciSeasons', `sci:wseason:before:${s}`, prev, `What season comes before ${s}?`, `${sBy2[prev].r} ${cap(prev)} comes before ${s}.`, seasonIds, seasonPics, seasonTips(WD.clues.sciSeasonOrder));
+  });
+  WD.seasonQs.forEach((l, i) => { const [a, q] = spl(l); wadd(3, 'sciSeasons', `sci:wseason:do${i}:${a}`, a, q, sBy2[a].r, seasonIds, seasonPics, seasonTips(WD.clues.sciSeasons)); });
+  pickQs(4, 'sciSky', 'sky', WD.skyQs, skyBy, WD.clues.sciSky);
+  pickQs(5, 'sciStorm', 'storm', WD.stormQs, stormBy, WD.clues.sciStorm);
+  // charts: 4 days of weather emoji; the question is about counting them
+  const bare = t => t.replace(/️/g, '');
+  const chartDays = {}, chartPic = {};
+  WD.charts.map(spl).forEach(([id, e]) => {
+    chartPic[id] = e; chartDays[id] = [];
+    for (let rest = bare(e); rest;) { const x = weathers.find(y => rest.startsWith(bare(y.e))); chartDays[id].push(x.w); rest = rest.slice(bare(x.e).length); }
+  });
+  const count = (id, w) => chartDays[id].filter(x => x === w).length;
+  WD.chartQs.forEach(l => {
+    const [id, kind, w] = spl(l), days = chartDays[id], intro = 'The chart shows 4 days.', clue = WD.clues.sciChart, tips = {}, key = `sci:chart:${id}:${kind}${w ? ':' + w : ''}`;
+    if (kind === 'most') {
+      const top = weatherIds.slice().sort((x, y) => count(id, y) - count(id, x))[0];
+      weatherIds.forEach(d => { tips[d] = `${cap(d)} was on ${count(id, d)} of the 4 days. ${clue}`; });
+      wadd(5, 'sciChart', key, top, `${intro} Which weather did the chart show the most?`, `${cap(top)} was on ${count(id, top)} of the 4 days, more than any other weather.`, weatherIds, weatherPics, tips, chartPic[id]);
+    } else if (kind === 'count') {
+      const n = count(id, w);
+      numbers.forEach((x, i) => { tips[x.w] = `${i + 1} is not the number of ${w} days. ${clue}`; });
+      wadd(5, 'sciChart', key, numIds[n - 1], `${intro} How many days were ${w}?`, `The chart shows ${n} ${w} ${n === 1 ? 'day' : 'days'}.`, numIds, numPics, tips, chartPic[id]);
+    } else {
+      const n = days.indexOf(w) + 1;
+      numbers.forEach((x, i) => { tips[x.w] = `Day ${i + 1} was ${days[i]}, not ${w}. ${clue}`; });
+      wadd(5, 'sciChart', key, numIds[n - 1], `${intro} Which day was ${w}? Count from the left.`, `Day ${n} was ${w}.`, numIds, numPics, tips, chartPic[id]);
+    }
+  });
+  NS.SCI.weatherSpecs = weatherSpecs;
+
+  function buildWeather(sp, L) {
+    const n = L === 1 ? 3 : 4, picked = [sp.a];
+    shuffle(sp.cands).forEach(c => { if (picked.length < n && !picked.some(x => wAlike(x, c))) picked.push(c); });
+    const pics = {}, tips = {};
+    picked.forEach(w => { pics[w] = sp.pics[w]; });
+    picked.slice(1).forEach(w => { tips[w] = sp.tips[w]; });
+    return {
+      subj: 'science', mode: 'choice', q: sp.q, say: sp.q, a: sp.a, choices: shuffle(picked), pics, key: sp.key, h: sp.fact,
+      op: { k: 'sci', kind: sp.kind, f: null, trait: null, who: undefined, tips }, pic: sp.pic || '', v: { t: 'word', word: sp.a, pic: pics[sp.a], rule: sp.fact }
+    };
+  }
+
   NS.GEN.sci = (L, f, p, ctx) => {
-    const topic = p && p.topic, living = topic === 'living', plants = topic === 'plants', senses = topic === 'senses';
-    const pool = (senses ? senseSpecs : plants ? plantSpecs : living ? livingSpecs : specs)[L], build1 = senses ? buildSenses : plants ? buildPlants : living ? buildLiving : build;
+    const topic = p && p.topic, living = topic === 'living', plants = topic === 'plants', senses = topic === 'senses', weather = topic === 'weather';
+    const pool = (weather ? weatherSpecs : senses ? senseSpecs : plants ? plantSpecs : living ? livingSpecs : specs)[L];
+    const build1 = weather ? buildWeather : senses ? buildSenses : plants ? buildPlants : living ? buildLiving : build;
     // never repeat: pick from questions not asked recently; if all were asked, use one from the older half
     const recent = (ctx && ctx.recent) || [], age = i => recent.indexOf(pool[i].key);
     const idx = pool.map((_, i) => i), fresh = idx.filter(i => age(i) < 0);

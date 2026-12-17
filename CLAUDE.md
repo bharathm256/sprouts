@@ -4,7 +4,7 @@ Read this first. `README.md` has the parent-facing instructions (testing checkli
 
 ## What this is
 An offline web app (PWA) that a parent built with Claude for **their own child** to practise **Math, Spelling and Science,
-grades K–2** (Science so far: Kindergarten Animals, Living things, Plants and Five senses and my body), on an **Amazon Fire tablet** (Silk browser). No accounts, no server, no ads, no tracking. All
+grades K–2** (Science so far: Kindergarten Animals, Living things, Plants, Five senses and my body, and Weather, seasons and sky), on an **Amazon Fire tablet** (Silk browser). No accounts, no server, no ads, no tracking. All
 progress lives in the device's `localStorage` (plus an optional copy in the parent's own Google Drive). Formerly named "Number Sprouts", renamed **Sprouts**.
 
 - **Live:** https://bharathm256.github.io/sprouts/ (GitHub Pages, `main` branch, repo root)
@@ -22,16 +22,16 @@ Everything hangs off one global `NS`. Scripts load in this order (`index.html`, 
 | `data/curriculum.js` | math skills per grade (ids, generator, Common Core std) |
 | `data/word-problems.js` | story-problem templates + interest packs (parent picks interests) |
 | `data/spelling.js` | spelling curriculum (CCSS RF/L K–2, Dolch sight words) + word lists `word\|emoji\|sentence` |
-| `data/science.js` | science curriculum (Kindergarten Animals + Living things + Plants + Five senses and my body, NGSS K-LS1-1) + the animal trait table (`word\|emoji\|fields`) + the living-things tables (`NS.SCIENCE.living`) + the plants tables (`NS.SCIENCE.plants`, incl. four inline SVG plant-part drawings) + the senses tables (`NS.SCIENCE.senses`: body parts, senses, describing words, which-two-senses scenarios, healthy and safe) |
+| `data/science.js` | science curriculum (Kindergarten Animals + Living things + Plants + Five senses and my body + Weather, seasons and sky, NGSS K-LS1-1 and K-ESS2-1) + the animal trait table (`word\|emoji\|fields`) + the living-things tables (`NS.SCIENCE.living`) + the plants tables (`NS.SCIENCE.plants`, incl. four inline SVG plant-part drawings) + the senses tables (`NS.SCIENCE.senses`: body parts, senses, describing words, which-two-senses scenarios, healthy and safe) + the weather tables (`NS.SCIENCE.weather`: kinds of weather, what to wear, the four seasons (read from the plants data), day, night and sun, storm safety, 4-day weather charts) |
 | `js/generators.js` | math question generators `NS.GEN[x](level, focus, p, ctx)` |
 | `js/spelling.js` | `NS.GEN.spell` – choice / chunk / tiles / keyboard by level; realistic misspellings; no-repeat picking via `ctx.recent` |
-| `js/science.js` | `NS.GEN.sci` – tap-a-picture questions for Animals (trait table), Living things, Plants and Five senses (`p.topic`, `D.living`, `D.plants`, `D.senses`); level-4 senses answers are pair ids (`seehear`) and the question carries `q.names` (`{ id: 'see and hear' }`) so the app shows readable words; `q.key` for no-repeat picking; a detective tip for every wrong pick |
+| `js/science.js` | `NS.GEN.sci` – tap-a-picture questions for Animals (trait table), Living things, Plants, Five senses and Weather, seasons and sky (`p.topic`, `D.living`, `D.plants`, `D.senses`, `D.weather`); the weather topic's level-5 charts are 4 weather emoji in `q.pic`; level-4 senses answers are pair ids (`seehear`) and the question carries `q.names` (`{ id: 'see and hear' }`) so the app shows readable words; `q.key` for no-repeat picking; a detective tip for every wrong pick |
 | `js/subjects.js` | `NS.SUBJECTS` (order: math, spelling, science – worksheet codes index skills in this order, so new subjects go LAST), `NS.allSkills`, `NS.norm`, `NS.sameAnswer` |
 | `data/journey.js` | **20 stages** per skill (4 per difficulty level), `layout: 2` |
 | `data/shop.js` | shop items (perk / avatar / garden) + avatar colour options |
 | `js/journey.js` | journey rules (stars, unlock, **one new stage per skill per day** via `rec.pd`), `restartAll`, migrations, `pickFresh`/`remember` (no repeats) |
 | `js/avatar.js` | SVG kid avatar, moods `happy/yay/sad/cheer`, item drawings (`ITEMS`), `NS.avatar.santa` (Christmas scene) |
-| `js/detective.js` | mistake detective: `NS.diag` (math), `NS.diagWord` (spelling), `NS.diagSci` (science), `NS.diagAny` |
+| `js/detective.js` | mistake detective: `NS.diag` (math), `NS.diagWord` (spelling), `NS.diagSci` (science, one `sci…` kind per question type in `NS.MISTAKE_NAMES`, incl. the weather ones), `NS.diagAny` |
 | `js/visuals.js` | "Show me" pictures (number line, base-ten blocks, ten frame, coins, word tiles…) |
 | `data/skins.js` | seasonal skins (`NS.SKINS`: id, `MM-DD` start/end, on/off); `NS.logic.skin` picks one by the tablet's date |
 | `js/logic.js` | coins, streak, daily goal, wilting (pure, tested) |
@@ -61,7 +61,7 @@ Key product rules (decided with the user):
   changed, the parent picks which to keep. Sync state is per device (`sprouts-drive` in localStorage), not in the save.
 
 ## Conventions / gotchas
-- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v19`) or tablets keep the cached copy.
+- **After changing any app file, bump `VERSION` in `sw.js`** (currently `sprouts-v24`) or tablets keep the cached copy.
 - **Don't use CSS `light-dark()`** – older Fire/Silk browsers don't support it (the app is light-theme only).
 - Saved data compatibility: never reorder/remove journey stages (progress is by position) – append, or bump
   `NS.JOURNEY.layout` and add a migration in `js/journey.js` (`upgradeLayout`). Never reuse shop item ids.
@@ -72,7 +72,7 @@ Key product rules (decided with the user):
 
 ## Testing
 - `./tests/run-tests.sh` – runs `tests/tests.js` with macOS's built-in JavaScript engine (`osascript -l JavaScript`).
-  **Mac only.** On other systems open `tests/tests.html` in a browser. Expect **All 209 tests passed**.
+  **Mac only.** On other systems open `tests/tests.html` in a browser. Expect **All 224 tests passed**.
 - Tests cover generators (thousands of questions per skill/level), detective cases, spelling lists, no-repeat rules,
   journeys (stars/unlock/daily rule/migrations/restart), avatar drawings, shop data, worksheets (codes, determinism,
   printing every stage), saving/backup. `js/app.js` (DOM) has no unit tests.

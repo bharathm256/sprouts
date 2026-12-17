@@ -11,7 +11,8 @@ NS.SCIENCE_CURRICULUM = [
     { id: 'sci-k-animals', name: 'Animals', gen: 'sci', std: 'K-LS1-1', p: { topic: 'animals' } },
     { id: 'sci-k-living', name: 'Living things', gen: 'sci', std: 'K-LS1-1', p: { topic: 'living' } },
     { id: 'sci-k-plants', name: 'Plants', gen: 'sci', std: 'K-LS1-1', p: { topic: 'plants' } },
-    { id: 'sci-k-senses', name: 'Five senses and my body', gen: 'sci', std: 'K-LS1-1', p: { topic: 'senses' } }
+    { id: 'sci-k-senses', name: 'Five senses and my body', gen: 'sci', std: 'K-LS1-1', p: { topic: 'senses' } },
+    { id: 'sci-k-weather', name: 'Weather, seasons and sky', gen: 'sci', std: 'K-ESS2-1', p: { topic: 'weather' } }
   ] }
 ];
 
@@ -329,5 +330,97 @@ NS.SCIENCE.senses = {
   clues: {
     sciBody: 'Look at each picture again.', sciSense: 'Think about which part of your body does the job.', sciFeel: 'Think about how it sounds, feels or tastes.',
     sciTwoSenses: 'Think about what is happening.', sciSafe: 'Think about what keeps your body healthy and safe.'
+  }
+};
+
+/*
+  WEATHER, SEASONS AND SKY (NGSS K-ESS2-1, also K-ESS3-2 and K-PS3-1). Built into questions by the "weather" topic in js/science.js.
+  Emoji are Unicode 12 or older (never 🪁 🪨 🪵 🛝).
+  Level 1, name the weather.
+    names:   id|emoji|a fact about it. "Tap the <id> one." for each line. The five emoji are also the days of the level 5 charts.
+    nameQs:  id|question.   "Which weather is good for flying a kite?"
+  Level 2, what to wear or bring.
+    wear:    id|emoji|what it is for.   wearQs: right id|question|three wrong ids (all clearly wrong for that weather).
+  Level 3, the four seasons. The choices, their pictures and facts come from NS.SCIENCE.plants.seasons (read, never copied).
+    seasonOrder: the seasons in order; every season gets an "after" and a "before" question.
+    seasonQs:    season|question (what happens in that season)
+  Level 4, day or night, sun and shade.
+    sky:     id|emoji|a true line about it.
+    skyQs:   right id|question|three wrong ids.   The shade is shown with a tree.
+  Level 5, storm safety and weather charts.
+    storm:   id|emoji|a calm, true line.   stormQs: right id|question|three wrong ids.
+    charts:  id|4 weather emoji, one for each day, left to right. One weather shows up most often.
+    chartQs: chart id|count|weather (how many days)   or   chart id|day|weather (appears once: which day, counted from the left)   or   chart id|most.
+    numbers: id|keycap picture for 1 to 4, the choices for count and day questions.
+  alike: pictures that look alike never share one question.   clues: the clue half of each detective tip.
+*/
+NS.SCIENCE.weather = {
+  names: [
+    'sunny|☀️|Sunny weather is bright and warm.', 'rainy|🌧️|Rainy weather has raindrops falling from the clouds.', 'snowy|❄️|Snowy weather is cold, with white snowflakes falling.',
+    'windy|🌬️|Windy weather blows the leaves and moves the trees.', 'cloudy|☁️|Cloudy weather has a sky full of grey clouds.'
+  ],
+  nameQs: [
+    'windy|Which weather is good for flying a kite?', 'rainy|Which weather makes puddles?', 'snowy|Which weather lets you build a snowman?',
+    'sunny|Which weather is good for a day at the beach?', 'rainy|Which weather makes the grass wet with raindrops?', 'snowy|Which weather has white flakes falling from the sky?',
+    'windy|Which weather blows the leaves around the yard?', 'sunny|Which weather is bright and hot?', 'cloudy|Which weather has a sky full of clouds but no rain?',
+    'sunny|Which weather makes shadows on the ground?', 'rainy|Which weather is best for splashing in puddles?', 'windy|Which weather makes your hair fly around?'
+  ],
+  wear: [
+    'umbrella|🌂|An umbrella keeps you dry in the rain.', 'sunglasses|🕶️|Sunglasses keep the bright sun out of your eyes.', 'sunhat|👒|A sun hat keeps the hot sun off your head.',
+    'gloves|🧤|Gloves keep your hands warm in the cold.', 'scarf|🧣|A scarf keeps your neck warm in the cold.', 'coat|🧥|A coat keeps your body warm when it is chilly.',
+    'boots|🥾|Boots keep your feet warm and dry.', 'sandals|👡|Sandals keep your feet cool on a hot day.', 'tshirt|👕|A T-shirt is light and cool to wear on a hot day.'
+  ],
+  wearQs: [
+    'umbrella|It is raining. What should you bring?|sunglasses,sunhat,gloves', 'umbrella|Dark clouds are dropping rain on the town. What keeps you dry?|sunglasses,sunhat,tshirt',
+    'boots|There are puddles to splash in. What keeps your feet dry?|sunglasses,sunhat,scarf', 'sunglasses|It is very sunny and bright. What helps your eyes?|gloves,scarf,coat',
+    'sunhat|The sun is hot on your head. What should you wear?|gloves,scarf,coat', 'tshirt|It is a hot summer day. What should you wear?|coat,gloves,scarf',
+    'sandals|You are going to the hot, sunny beach. What do you wear?|coat,gloves,scarf', 'gloves|It is snowing and cold. What keeps your hands warm?|sunglasses,sunhat,sandals',
+    'scarf|The air is cold. What keeps your neck warm?|sunglasses,sandals,tshirt', 'coat|It is a freezing cold day. What do you put on?|sandals,tshirt,sunhat',
+    'boots|You are going out to play in the deep snow. What keeps your feet warm and dry?|sandals,sunglasses,sunhat', 'coat|It is windy and chilly. What should you wear?|sandals,tshirt,sunglasses',
+    'scarf|The wind is blowing and it is cold. What keeps your neck cosy?|sunglasses,sandals,tshirt'
+  ],
+  seasonOrder: ['spring', 'summer', 'fall', 'winter'],
+  seasonQs: [
+    'fall|When do leaves fall?', 'spring|When do rain showers make everything green?', 'spring|When do baby flowers and new leaves pop out?',
+    'summer|When is it hot and sunny?', 'summer|When do you swim to cool off in the hot sun?', 'fall|When is it cool and windy, and the leaves change colour?',
+    'winter|When is it cold and snowy?', 'winter|When do you build a snowman?'
+  ],
+  sky: [
+    'sun|☀️|The sun shines in the day and warms us up.', 'moon|🌙|The moon glows in the night sky.', 'star|⭐|Stars twinkle in the night sky.',
+    'rainbow|🌈|A rainbow is a curve of colours in the sky after rain.', 'snowman|⛄|A snowman is made of snow, so it melts when it gets warm.',
+    'ice|🧊|Ice is frozen water, so it melts when it gets warm.', 'shade|🌳|Shade under a tree is cool, because the leaves block the sun.',
+    'desert|🏜️|A desert is very hot and dry in the day.', 'fire|🔥|Fire is very hot.', 'house|🏠|A house stays the same in the sun.',
+    'flower|🌸|A flower grows in the sun, it does not melt.', 'ball|⚽|A ball stays the same in the sun.', 'book|📖|A book stays the same in the sun.', 'bike|🚲|A bike stays the same in the sun.'
+  ],
+  skyQs: [
+    'moon|Which one do you see in the sky at night?|sun,rainbow,snowman', 'moon|Which one glows in the dark sky when you go to bed?|sun,rainbow,snowman',
+    'sun|Which one comes up in the morning and lights the day?|moon,star,snowman', 'star|Which little light twinkles in the night sky?|sun,rainbow,snowman',
+    'sun|What warms the sand at the beach?|moon,star,snowman', 'snowman|What melts in the warm sun?|flower,house,ball', 'ice|What melts into water in the hot sun?|ball,book,bike',
+    'sun|What helps wet clothes dry on the line?|moon,star,snowman', 'sun|What heats up the playground slide on a summer day?|moon,star,snowman',
+    'sun|What gives plants the light they need to grow?|moon,star,snowman', 'shade|Where can you cool off on a hot, sunny day?|sun,desert,fire',
+    'shade|You are hot from playing in the sun. Where should you rest?|sun,desert,fire', 'shade|Where can a puppy rest to stay cool on a hot day?|sun,desert,fire'
+  ],
+  storm: [
+    'house|🏠|A house keeps you cosy and dry while the storm passes.', 'bed|🛏️|A bed is a cosy place to stay inside while the storm passes.',
+    'couch|🛋️|A couch is a cosy place to stay inside while the storm passes.', 'beach|🏖️|The beach is right next to the water, so it is not a place to be in a storm.',
+    'boat|⛵|A boat is out on the water, so it is not a place to be in a storm.', 'pool|🏊|Stay out of the pool when there is lightning. Get out of the water and go inside.',
+    'hill|⛰️|A hill is out in the open, so it is not a place to be in a storm.'
+  ],
+  stormQs: [
+    'house|There is thunder and lightning outside. Where is the best place to be?|beach,boat,pool', 'house|You hear thunder. Where should you go?|beach,boat,hill',
+    'house|Lightning is flashing in the sky. Where is the safest place to be?|pool,hill,beach', 'pool|Lightning is flashing. Which place should you stay away from?|house,bed,couch',
+    'boat|Thunder is rumbling. Which place should you stay away from?|house,bed,couch', 'beach|Lightning is in the sky. Which place should you stay away from?|house,bed,couch',
+    'house|A storm is passing by. Where should you stay with a grown-up until it is over?|beach,boat,hill', 'house|Your grown-up says it is time to come in because of lightning. Where do you go?|pool,boat,hill'
+  ],
+  charts: ['c1|☀️☀️🌧️☀️', 'c2|🌧️☀️🌧️🌬️', 'c3|❄️❄️☁️❄️', 'c4|🌬️☁️🌬️🌬️'],
+  chartQs: [
+    'c1|count|sunny', 'c1|day|rainy', 'c1|most', 'c2|count|rainy', 'c2|day|sunny', 'c2|most', 'c3|count|snowy', 'c3|day|cloudy', 'c3|most', 'c4|count|windy', 'c4|day|cloudy', 'c4|most'
+  ],
+  numbers: ['one|1️⃣', 'two|2️⃣', 'three|3️⃣', 'four|4️⃣'],
+  alike: [['rainy', 'cloudy']],
+  clues: {
+    sciWeather: 'Look at each picture again and think about the sky.', sciWear: 'Think about what the weather is like.', sciSeasons: 'Think about the weather in each season.',
+    sciSeasonOrder: 'Think about the order of the seasons, round and round.', sciSky: 'Think about when you see it and how it feels.',
+    sciStorm: 'Think about staying inside and away from water until the storm passes.', sciChart: 'Look at each day on the chart from the left.'
   }
 };
