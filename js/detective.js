@@ -17,7 +17,8 @@
     sciFood: 'What animals eat', sciCover: 'Fur, feathers and scales', sciGroup: 'Animal groups', sciTime: 'Day and night animals',
     sciAlive: 'Alive or not alive', sciAnimalNeed: 'What animals need', sciPlantNeed: 'What plants need', sciMissing: 'When a need is missing',
     sciPlantName: 'Plant names', sciPart: 'Plant parts', sciGrow: 'Seed to plant', sciPlantFood: 'Food from plants', sciPlantWhere: 'Where plants grow', sciSeason: 'Plants in each season',
-    sciBody: 'Body parts', sciSense: 'The five senses', sciFeel: 'Describing words', sciTwoSenses: 'Using two senses', sciSafe: 'Healthy and safe'
+    sciBody: 'Body parts', sciSense: 'The five senses', sciFeel: 'Describing words', sciTwoSenses: 'Using two senses', sciSafe: 'Healthy and safe',
+    sciWeather: 'Kinds of weather', sciWear: 'Dressing for the weather', sciSeasons: 'The four seasons', sciSky: 'Day, night and sunshine', sciStorm: 'Storm safety', sciChart: 'Weather charts'
   };
   NS.FOCUS = { carry: 1, borrow: 1 };   // kinds that trigger 3 follow-up "mistake practice" questions
 

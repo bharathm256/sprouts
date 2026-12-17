@@ -539,9 +539,9 @@
   /* ---------- science ---------- */
   const SCI = ALL.find(x => x.id === 'sci-k-animals'), SC = NS.SCI, sciStages = lvl => JR.stages().filter(g => g.level === lvl);
   const asked = q => { const o = q.op; return o.kind === 'sciName' ? [q.a] : o.kind === 'sciFood' ? q.choices.filter(c => SC.has(o.who, 'f', c)) : q.choices.filter(c => SC.has(c, o.f, o.trait)); };
-  test('science: only grade K, with four skills, added last after math and spelling', () => {
+  test('science: only grade K, with five skills, added last after math and spelling', () => {
     eq(NS.SCIENCE_CURRICULUM.map(g => g.id).join(','), 'K'); eq(NS.SUBJECTS.map(x => x.id).join(','), 'math,spelling,science');
-    eq(ALL.length, 42); eq(ALL[38].id, 'sci-k-animals'); eq(ALL[39].id, 'sci-k-living'); eq(ALL[40].id, 'sci-k-plants'); eq(ALL[ALL.length - 1].id, 'sci-k-senses'); eq(ALL[ALL.length - 1].subj, 'science');
+    eq(ALL.length, 43); eq(ALL[38].id, 'sci-k-animals'); eq(ALL[39].id, 'sci-k-living'); eq(ALL[40].id, 'sci-k-plants'); eq(ALL[ALL.length - 2].id, 'sci-k-senses'); eq(ALL[ALL.length - 1].id, 'sci-k-weather'); eq(ALL[ALL.length - 1].subj, 'science');
     eq(ALL.slice(0, 38).map(x => x.id).join(','), 'k-count,k-more,k-bigger,k-add,k-sub,k-make10,k-story,g1-add,g1-sub,g1-missing,g1-three,g1-tensones,g1-tens,g1-story,g2-add,g2-sub,g2-skip,g2-place,g2-arrays,g2-money,g2-story,sp-k-first,sp-k-last,sp-k-vowel,sp-k-cvc,sp-k-sight,sp-1-digraph,sp-1-blend,sp-1-magice,sp-1-team,sp-1-endings,sp-1-sight,sp-2-team,sp-2-bossyr,sp-2-suffix,sp-2-compound,sp-2-contract,sp-2-sight');
     eq(NS.subjectName('science'), 'Science');
   });
@@ -885,6 +885,163 @@
     ok(secs[0].qs.every(q => h.includes(q.names[q.a])), 'answer key shows readable names');
     const g = WS.grade(secs, secs[0].qs.map(q => q.a)); eq(g.right, 6); eq(g.total, 6);
     const s1 = { code: WS.encode({ seed: 99, items: [{ id: 'sci-k-senses', L: 1, n: 6, stage: 0 }] }), day: '2026-12-05' }, q1 = WS.questions(s1.code, profile);
+    eq(WS.grade(q1, q1[0].qs.map(q => q.a)).right, 6);
+  });
+  /* ---------- science: weather, seasons and sky ---------- */
+  const WT = ALL.find(x => x.id === 'sci-k-weather'), WD = NS.SCIENCE.weather, WSP = NS.SCI.weatherSpecs, WKEY = /^sci:(wname|wear|wseason|sky|storm|chart):/;
+  const wsp = (L, q) => WSP[L].filter(x => x.q === q);
+  const wspl = l => l.split('|'), wbare = t => t.replace(/️/g, '');
+  const wdays = e => { const out = []; for (let rest = wbare(e); rest;) { const x = WD.names.map(wspl).find(y => rest.startsWith(wbare(y[1]))); out.push(x[0]); rest = rest.slice(wbare(x[1]).length); } return out; };
+  const wcharts = {}; WD.charts.forEach(l => { const [id, e] = wspl(l); wcharts[id] = { e, days: wdays(e) }; });
+  const wcorrect = q => {   // the choices that are right according to the data
+    const o = q.op, t = q.q.replace('The chart shows 4 days. ', '');
+    if (o.kind === 'sciWeather') return q.choices.filter(c => t === `Tap the ${c} one.` || WD.nameQs.includes(`${c}|${t}`));
+    if (o.kind === 'sciWear') return q.choices.filter(c => WD.wearQs.some(l => l.split('|')[1] === t && l.split('|')[0] === c));
+    if (o.kind === 'sciSeasons') {
+      const O = WD.seasonOrder, m = /^What season comes (after|before) (\w+)\?$/.exec(t);
+      if (m) return q.choices.filter(c => c === O[(O.indexOf(m[2]) + (m[1] === 'after' ? 1 : 3)) % 4]);
+      return q.choices.filter(c => WD.seasonQs.includes(`${c}|${t}`));
+    }
+    if (o.kind === 'sciSky') return q.choices.filter(c => WD.skyQs.some(l => l.split('|')[1] === t && l.split('|')[0] === c));
+    if (o.kind === 'sciStorm') return q.choices.filter(c => WD.stormQs.some(l => l.split('|')[1] === t && l.split('|')[0] === c));
+    const ch = Object.values(wcharts).find(x => x.e === q.pic), nums = WD.numbers.map(l => wspl(l)[0]);
+    let m = /^How many days were (\w+)\?$/.exec(t);
+    if (m) return q.choices.filter(c => nums.indexOf(c) + 1 === ch.days.filter(d => d === m[1]).length);
+    m = /^Which day was (\w+)\? Count from the left\.$/.exec(t);
+    if (m) return q.choices.filter(c => nums.indexOf(c) === ch.days.indexOf(m[1]));
+    return q.choices.filter(c => ch.days.filter(d => d === c).length === Math.max(...WD.names.map(l => ch.days.filter(d => d === wspl(l)[0]).length)));
+  };
+  const wkinds = { 1: ['sciWeather'], 2: ['sciWear'], 3: ['sciSeasons'], 4: ['sciSky'], 5: ['sciStorm', 'sciChart'] };
+  test('sci-k-weather: it is the last skill, with the right standard, and the other skills are untouched', () => {
+    eq(WT.name, 'Weather, seasons and sky'); eq(WT.std, 'K-ESS2-1'); eq(WT.p.topic, 'weather'); eq(WT.gen, 'sci'); eq(NS.SCIENCE_CURRICULUM[0].skills.map(x => x.id).join(), 'sci-k-animals,sci-k-living,sci-k-plants,sci-k-senses,sci-k-weather');
+  });
+  test('sci-k-weather: exactly one choice is right by the data, and every choice has a picture', () => {
+    for (let L = 1; L <= 5; L++) for (let i = 0; i < 600; i++) {
+      const q = gen(WT, L); eq(wcorrect(q).join(), q.a, `L${L} ${q.q} [${q.choices}]`);
+      ok(WKEY.test(q.key), q.key); eq(q.say, q.q); eq(q.subj, 'science'); eq(q.mode, 'choice'); eq(q.op.k, 'sci'); ok(q.h && !q.h.includes('\n'), 'fact');
+      q.choices.forEach(c => ok(q.pics[c], 'picture for ' + c)); eq(q.choices.length, L === 1 ? 3 : 4); ok(!q.names, 'no names');
+      ok(q.v && q.v.t === 'word' && NS.vis.render(q.v).includes('wtiles'), 'show me');
+    }
+  });
+  test('sci-k-weather: question kinds and keys by level, no look-alike or repeated pictures in one question', () => {
+    const pre = { 1: ['sci:wname:'], 2: ['sci:wear:'], 3: ['sci:wseason:'], 4: ['sci:sky:'], 5: ['sci:storm:', 'sci:chart:'] };
+    for (let i = 0; i < 1500; i++) {
+      const L = 1 + (i % 5), q = gen(WT, L);
+      ok(wkinds[L].includes(q.op.kind), q.q); ok(pre[L].some(p => q.key.startsWith(p)), q.key);
+      WD.alike.forEach(g => ok(q.choices.filter(c => g.includes(c)).length < 2, 'look-alikes: ' + q.choices));
+      eq(new Set(q.choices.map(c => q.pics[c])).size, q.choices.length, 'same picture twice: ' + q.choices);
+      if (L === 1 && q.q.startsWith('Tap the ')) eq(q.q, `Tap the ${q.a} one.`);
+      if (L === 3) { eq([...q.choices].sort().join(), 'fall,spring,summer,winter'); q.choices.forEach(c => { const s = NS.SCIENCE.plants.seasons.map(wspl).find(x => x[0] === c); eq(q.pics[c], s[1]); }); }
+    }
+    ['sunny', 'rainy', 'snowy', 'windy', 'cloudy'].forEach(w => ok(WSP[1].some(x => x.q === `Tap the ${w} one.`), 'no Tap the ' + w));
+    ok(wsp(1, 'Which weather is good for flying a kite?')[0].a === 'windy' && wsp(1, 'Which weather makes puddles?')[0].a === 'rainy', 'which weather');
+    eq(WD.names.map(l => wspl(l)[1]).join(' '), '☀️ 🌧️ ❄️ 🌬️ ☁️');
+    eq(wsp(2, 'It is raining. What should you bring?')[0].a, 'umbrella'); eq(WSP[2].find(x => x.q === 'It is raining. What should you bring?').pics.umbrella, '🌂');
+    eq(wsp(3, 'What season comes after winter?')[0].a, 'spring'); eq(wsp(3, 'What season comes before spring?')[0].a, 'winter'); eq(wsp(3, 'When do leaves fall?')[0].a, 'fall');
+    eq(WSP[3].filter(x => /^What season comes (after|before)/.test(x.q)).length, 8);
+    ok(wsp(3, 'What season comes after winter?')[0].fact.endsWith('Spring comes after winter.'), 'order fact');
+  });
+  test('sci-k-weather: seasons are read from the Plants data, which is unchanged', () => {
+    eq(NS.SCIENCE.plants.seasons.join('~'), 'spring|🌸|Spring is rainy and green.~summer|☀️|Summer is hot and sunny.~fall|🍂|Fall is cool and windy.~winter|⛄|Winter is cold and snowy.');
+    WSP[3].forEach(sp => ok(sp.fact.startsWith(NS.SCIENCE.plants.seasons.map(wspl).find(x => x[0] === sp.a)[2]), 'plants fact first: ' + sp.fact));
+  });
+  test('sci-k-weather: level 2, 4 and 5 wrong picks are written in the data, not made up', () => {
+    ['wearQs', 'skyQs', 'stormQs'].forEach(k => WD[k].forEach(l => { const f = wspl(l); eq(f[2].split(',').length, 3, l); ok(!f[2].split(',').includes(f[0]), 'answer among wrong ids: ' + l); }));
+    ['umbrella|It is raining.'].forEach(x => ok(WD.wearQs.some(l => l.startsWith(x) && wspl(l)[2] === 'sunglasses,sunhat,gloves'), 'rain wrong picks'));
+    ok(WD.skyQs.some(l => l.startsWith('moon|Which one do you see in the sky at night?|sun,rainbow')), 'night'); ok(WD.skyQs.some(l => l.startsWith('shade|Where can you cool off on a hot, sunny day?')), 'shade');
+    ok(WD.skyQs.some(l => l.startsWith('snowman|What melts in the warm sun?')) && WD.skyQs.some(l => l.startsWith('ice|')), 'melts');
+    ok(WD.stormQs.some(l => l.startsWith('house|There is thunder and lightning outside. Where is the best place to be?|beach,boat,pool')), 'storm');
+    ['rainy', 'sunny', 'snowy', 'windy'].forEach((w, i) => ok(WD.wearQs.some(l => wspl(l)[1].includes(['raining', 'sunny', 'snowing', 'windy'][i])), 'wear covers ' + w));
+  });
+  test('sci-k-weather: storm wording is gentle', () => {
+    JSON.stringify([WD.storm, WD.stormQs, WD.charts, WD.chartQs, WD.clues, WD.names, WD.nameQs, WD.wear, WD.wearQs, WD.seasonQs, WD.sky, WD.skyQs]).split(/\W+/).forEach(x => ok(!/^(scary|scared|afraid|danger|dangerous|hurt|struck|strike|die|dies|kill|flood|floods|flooded|tornado|hurricane)$/i.test(x), 'not gentle: ' + x));
+    WSP[5].forEach(sp => { const t = JSON.stringify([sp.q, sp.fact, sp.tips]); ok(!/scary|afraid|danger|hurt|struck|\bdie\b|kill|flood|tornado|hurricane/i.test(t), 'not gentle: ' + t); });
+  });
+  test('sci-k-weather: the detective names the mistake for every wrong choice, without giving the answer away', () => {
+    for (let L = 1; L <= 5; L++) for (let i = 0; i < 600; i++) {
+      const q = gen(WT, L), numsWords = /\b(one|two|three|four)\b/i;
+      q.choices.filter(c => c !== q.a).forEach(c => {
+        const d = NS.diagAny(q, c);
+        ok(d && d.m && NS.MISTAKE_NAMES[d.k] && /^sci/.test(d.k) && !NS.FOCUS[d.k], `no tip for ${c}: ${q.q}`);
+        ok(!/undefined|NaN/.test(d.m), d.m); ok(/^[A-Z0-9]/.test(d.m) && /[.!?]$/.test(d.m), 'sentence: ' + d.m);
+        if (!new RegExp(`\\b${q.a}\\b`, 'i').test(q.q)) ok(!new RegExp(`\\b${q.a}\\b`, 'i').test(d.m), `tip gives away "${q.a}": ${d.m} / ${q.q}`);
+        if (q.op.kind === 'sciChart' && !q.choices.every(x => ['sunny', 'rainy', 'snowy', 'windy', 'cloudy'].includes(x))) ok(!numsWords.test(d.m), 'number word in tip: ' + d.m);
+      });
+    }
+    eq(NS.MISTAKE_NAMES.sciWeather, 'Kinds of weather'); eq(NS.MISTAKE_NAMES.sciWear, 'Dressing for the weather'); eq(NS.MISTAKE_NAMES.sciSeasons, 'The four seasons');
+    eq(NS.MISTAKE_NAMES.sciSky, 'Day, night and sunshine'); eq(NS.MISTAKE_NAMES.sciStorm, 'Storm safety'); eq(NS.MISTAKE_NAMES.sciChart, 'Weather charts');
+    const old = ['sciName', 'sciSound', 'sciMove', 'sciBaby', 'sciHome', 'sciFood', 'sciCover', 'sciGroup', 'sciTime', 'sciAlive', 'sciAnimalNeed', 'sciPlantNeed', 'sciMissing', 'sciPlantName', 'sciPart', 'sciGrow', 'sciPlantFood', 'sciPlantWhere', 'sciSeason', 'sciBody', 'sciSense', 'sciFeel', 'sciTwoSenses', 'sciSafe'];
+    Object.values(wkinds).flat().forEach(k => ok(!old.includes(k), 'kind reused: ' + k));
+  });
+  test('sci-k-weather: every level has at least 12 different questions and reaches every one, keys are unique everywhere', () => {
+    for (let L = 1; L <= 5; L++) {
+      const keys = new Set(); for (let i = 0; i < 6000; i++) keys.add(gen(WT, L).key);
+      ok(keys.size >= 12, `L${L}: ${keys.size}`); eq(keys.size, WSP[L].length, `L${L} reaches every question`);
+      eq(new Set(WSP[L].map(x => x.key)).size, WSP[L].length, `L${L} keys are unique`);
+    }
+    const all = [].concat(WSP[1], WSP[2], WSP[3], WSP[4], WSP[5]).map(x => x.key); eq(new Set(all).size, all.length, 'keys unique across levels');
+    const other = new Set([].concat(SC.specs[1], SC.specs[2], SC.specs[3], SC.specs[4], SC.specs[5], LS[1], LS[2], LS[3], LS[4], LS[5], PS[1], PS[2], PS[3], PS[4], PS[5], SSP[1], SSP[2], SSP[3], SSP[4], SSP[5]).map(x => x.key));
+    all.forEach(k => ok(!other.has(k), 'shares a key: ' + k));
+    all.forEach(k => ok(!k.startsWith('sci:season:'), 'reuses the plants season prefix: ' + k));
+  });
+  test('sci-k-weather: a stage never repeats a question', () => {
+    JR.stages().forEach(stg => { for (let run = 0; run < 25; run++) {
+      const recent = [], keys = [];
+      for (let i = 0; i < stg.questions; i++) { const q = NS.pickFresh(() => gen(WT, stg.level), recent); NS.remember(recent, q); keys.push(q.key); }
+      eq(new Set(keys).size, keys.length, `L${stg.level}: ${keys}`);
+    } });
+  });
+  test('sci-k-weather: with ctx.recent the first questions are all different', () => {
+    for (let L = 1; L <= 5; L++) {
+      const recent = [], keys = [], n = Math.min(WSP[L].length, 60);
+      for (let i = 0; i < n; i++) { const q = NS.GEN.sci(L, null, WT.p, { recent }); NS.remember(recent, q); keys.push(q.key); }
+      eq(new Set(keys).size, n, `L${L}`);
+    }
+  });
+  test('sci-k-weather: answers are lower-case letters and the topic switch leaves the other topics alone', () => {
+    for (let L = 1; L <= 5; L++) WSP[L].forEach(sp => { ok(/^[a-z]+$/.test(sp.a), sp.a); sp.cands.forEach(c => ok(/^[a-z]+$/.test(c), c)); });
+    for (let i = 0; i < 300; i++) for (let L = 1; L <= 5; L++) { ['animals', 'living', 'plants', 'senses'].forEach(t => { const q = NS.GEN.sci(L, null, { topic: t }, null); ok(!WKEY.test(q.key), t); ok(q.pic === '' || t === 'animals' || t === 'living', 'no chart in ' + t); }); }
+  });
+  test('sci-k-weather: emoji are old enough for older tablets', () => {
+    const OK = new Set([...'☀🌧❄🌬☁🌂🕶👒🧤🧣🧥🥾👡👕🌸🍂⛄🌙⭐🌈🧊🌳🏜🔥🏠⚽📖🚲🛏🛋🏖⛵🏊⛰'].map(c => c.codePointAt(0))), KEYCAPS = /^[1-4]️⃣$/;
+    const used = [].concat(WD.names, WD.wear, WD.sky, WD.storm).map(l => wspl(l)[1]).concat(WD.numbers.map(l => wspl(l)[1]), WD.charts.map(l => wspl(l)[1]));
+    used.forEach(e => (KEYCAPS.test(e) ? 0 : [...e.replace(/️/g, '')].forEach(c => ok(OK.has(c.codePointAt(0)), 'emoji not on the list: ' + e))));
+    [0x1FA81, 0x1FAA8, 0x1FAB5, 0x1F6DD].forEach(c => ok(!used.some(e => e.codePointAt(0) === c), 'too new: ' + c.toString(16)));
+  });
+  test('sci-k-weather: weather charts have 4 days from the level 1 pictures and the counts match', () => {
+    const pics = WD.names.map(l => wspl(l)[1]);
+    ok(WD.charts.length >= 4, 'at least 4 charts');
+    Object.keys(wcharts).forEach(id => {
+      const c = wcharts[id]; eq(c.days.length, 4, id); ok(!c.e.includes('<') && !/\s/.test(c.e), 'plain emoji ' + id);
+      const counts = c.days.map(d => c.days.filter(x => x === d).length), top = Math.max(...counts); eq(counts.filter(n => n === top).length, top, 'single most common weather in ' + id);
+      eq(c.days.map(d => pics[WD.names.findIndex(l => wspl(l)[0] === d)]).map(wbare).join(''), wbare(c.e));
+    });
+    const seen = {};
+    for (let i = 0; i < 3000; i++) {
+      const q = gen(WT, 5);
+      if (q.op.kind === 'sciChart') {
+        seen[q.key] = 1; ok(q.pic && !q.pic.includes('<'), 'chart pic'); ok(q.q.startsWith('The chart shows 4 days.'), q.q); eq(wdays(q.pic).length, 4);
+        const m = /How many days were (\w+)\?/.exec(q.q);
+        if (m) { eq(['one', 'two', 'three', 'four'].indexOf(q.a) + 1, wdays(q.pic).filter(d => d === m[1]).length, q.q); eq(q.choices.slice().sort().join(), 'four,one,three,two'); }
+        const n = /Which day was (\w+)\? Count from the left/.exec(q.q);
+        if (n) eq(wdays(q.pic).filter(d => d === n[1]).length, 1);
+      } else eq(q.pic, '', 'no chart on ' + q.q);
+    }
+    ok(Object.keys(seen).length >= 12, 'chart questions reached: ' + Object.keys(seen).length);
+    for (let L = 1; L <= 4; L++) for (let i = 0; i < 100; i++) eq(gen(WT, L).pic, '');
+    ok(WSP[5].filter(x => x.kind === 'sciChart').length >= 4 && WSP[5].every(x => x.kind !== 'sciChart' || x.key.split(':')[2] in wcharts), 'chart ids in keys');
+  });
+  test('worksheet: weather stage sheet with a chart is repeatable, has a read-aloud page, prints the chart and pictures and marks answers', () => {
+    const mk = () => WS.encode({ seed: 5151, items: [{ id: 'sci-k-weather', L: 5, n: 8, stage: 0 }] });
+    eq(mk(), mk());
+    const sheet = { code: mk(), day: '2026-12-05', key: true }, secs = WS.questions(sheet.code, profile), h = WS.html(sheet, secs, profile);
+    eq(secs[0].qs.length, 8); eq(new Set(secs[0].qs.map(q => q.key)).size, 8);
+    eq(WS.html(sheet, WS.questions(sheet.code, profile), profile), h, 'same sheet every time');
+    ok(h.includes('Read these aloud') && h.includes('For science,'), 'read-aloud page'); ok(h.includes('ws-choices pics'), 'pictures in circles');
+    const charts = secs[0].qs.filter(q => q.pic); ok(charts.length, 'a chart question on this sheet');
+    charts.forEach(q => ok(h.includes(`ws-emoji`) && h.includes(q.pic), 'chart printed: ' + q.pic));
+    const g = WS.grade(secs, secs[0].qs.map(q => q.a)); eq(g.right, 8); eq(g.total, 8);
+    const s1 = { code: WS.encode({ seed: 99, items: [{ id: 'sci-k-weather', L: 1, n: 6, stage: 0 }] }), day: '2026-12-05' }, q1 = WS.questions(s1.code, profile);
     eq(WS.grade(q1, q1[0].qs.map(q => q.a)).right, 6);
   });
   test('picHtml: drawings pass through and anything else is escaped', () => {
