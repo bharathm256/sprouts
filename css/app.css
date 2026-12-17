@@ -273,6 +273,7 @@ th{font-size:13px;color:var(--soft)}
 .pad.letters .key[data-key="⌫"]{grid-column:span 2}
 .wshow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wpic{font-size:48px;line-height:1}
+.wpic svg{width:1em;height:1em}
 .wpre{font-weight:800;font-size:20px}
 .wtiles{display:flex;gap:4px}
 .wtiles b{display:grid;place-items:center;min-width:40px;height:48px;padding:0 6px;border-radius:10px;background:var(--panel);border:2px solid var(--line);font-family:"Baloo 2",Nunito,sans-serif;font-size:30px}

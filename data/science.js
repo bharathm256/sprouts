@@ -9,7 +9,8 @@
 NS.SCIENCE_CURRICULUM = [
   { id: 'K', name: 'Kindergarten', skills: [
     { id: 'sci-k-animals', name: 'Animals', gen: 'sci', std: 'K-LS1-1', p: { topic: 'animals' } },
-    { id: 'sci-k-living', name: 'Living things', gen: 'sci', std: 'K-LS1-1', p: { topic: 'living' } }
+    { id: 'sci-k-living', name: 'Living things', gen: 'sci', std: 'K-LS1-1', p: { topic: 'living' } },
+    { id: 'sci-k-plants', name: 'Plants', gen: 'sci', std: 'K-LS1-1', p: { topic: 'plants' } }
   ] }
 ];
 
@@ -150,6 +151,84 @@ NS.SCIENCE = {
       sciAlive: 'Living things eat or drink, breathe and grow.', sciNotAlive: 'Look for something that never eats, breathes or grows.',
       sciAnimalNeed: 'Look for what an animal needs every day.', sciPlantNeed: 'Look for what a plant needs every day.',
       sciMissing: 'Look for the plant that looks droopy and dry.'
+    }
+  },
+  /*
+    PLANTS (NGSS K-LS1-1). Built into questions by the "plants" topic in js/science.js. Emoji are Unicode 12 or older (never 🪷 🪴 🪵 🫑 🫛).
+    names:    word|emoji|1 if it is a plant we show at level 1 (every line is). Level 1, "Tap the cactus."
+    parts:    the four drawings for level 2, one plant with the asked part coloured in (small inline SVG, sized by font-size like an emoji)
+    partInfo: what each part does, said about a wrong pick.   partQs: part|question|  (and "Tap the <part>." for each part)
+    grow:     id|the four steps in order.   growEmoji: a picture for each step.
+              growQs: id|question|answer|   extra questions on top of first, last, next and before
+    foods:    word|emoji|what it is (fruit, vegetable, seed, root). A kind ending in ? is also true but never asked (corn is a vegetable too).
+    where:    word|emoji|where it grows|a  (a = asked at level 5; the others are only wrong choices, and never grow in the asked place)
+    seasons:  season|emoji|something true about it.   seasonQs: season|question
+    alike:    pictures that look alike never share one question
+  */
+  plants: {
+    names: [
+      'tree|🌳|1', 'flower|🌸|1', 'grass|🌿|1', 'cactus|🌵|1', 'sunflower|🌻|1', 'tulip|🌷|1', 'pine|🌲|1', 'palm|🌴|1',
+      'rose|🌹|1', 'sprout|🌱|1', 'clover|☘️|1', 'wheat|🌾|1'
+    ],
+    // every drawing is the same plant: a flower on top, a stem, two leaves, soil and roots. Only the asked part has colour.
+    parts: (function () {
+      const grey = '#b0bec5', col = { root: '#8d5524', stem: '#23a85f', leaf: '#23a85f', flower: '#ff5f3d' };
+      const svg = on => {
+        const c = k => (on === k ? col[k] : grey);
+        return '<svg width="1em" height="1em" viewBox="0 0 100 100" role="img">'
+          + `<path d="M50 62 L50 78 M50 68 L32 86 M50 68 L68 86 M50 74 L50 96" stroke="${c('root')}" stroke-width="7" stroke-linecap="round" fill="none"/>`
+          + `<path d="M6 62 L94 62" stroke="${grey}" stroke-width="5" stroke-linecap="round"/>`
+          + `<path d="M50 62 L50 28" stroke="${c('stem')}" stroke-width="10" stroke-linecap="round"/>`
+          + `<ellipse cx="26" cy="46" rx="17" ry="9" transform="rotate(-30 26 46)" fill="${c('leaf')}"/>`
+          + `<ellipse cx="74" cy="46" rx="17" ry="9" transform="rotate(30 74 46)" fill="${c('leaf')}"/>`
+          + `<circle cx="50" cy="10" r="9" fill="${c('flower')}"/><circle cx="50" cy="28" r="9" fill="${c('flower')}"/>`
+          + `<circle cx="40" cy="19" r="9" fill="${c('flower')}"/><circle cx="60" cy="19" r="9" fill="${c('flower')}"/>`
+          + `<circle cx="50" cy="19" r="6" fill="${on === 'flower' ? '#ffc21a' : grey}"/></svg>`;
+      };
+      return { root: svg('root'), stem: svg('stem'), leaf: svg('leaf'), flower: svg('flower') };
+    })(),
+    partInfo: {
+      root: 'The root drinks water from the soil and holds the plant in the ground.',
+      stem: 'The stem holds the plant up and carries water up to the leaves.',
+      leaf: 'The leaf makes food from sunlight and takes in air.',
+      flower: 'The flower makes seeds, and its bright petals bring bees to visit.'
+    },
+    partQs: [
+      'root|Which part drinks water from the soil?', 'root|Which part holds the plant in the ground?',
+      'stem|Which part holds the plant up?', 'stem|Which part carries water up to the leaves?',
+      'leaf|Which part makes food from sunlight?', 'leaf|Which part takes in air?',
+      'flower|Which part makes seeds?', 'flower|Which part is bright so bees come to visit?'
+    ],
+    grow: ['flower|seed,sprout,plant,flower', 'tree|seed,sprout,tree,apple'],
+    growEmoji: { seed: '🌰', sprout: '🌱', plant: '🌿', flower: '🌻', tree: '🌳', apple: '🍎' },
+    growQs: [
+      'flower|Which one is the baby plant?|sprout', 'flower|What does a flower make to grow new plants?|seed',
+      'tree|Which one is the baby tree?|sprout', 'tree|What grows on an apple tree for us to eat?|apple'
+    ],
+    foods: [
+      'apple|🍎|fruit', 'banana|🍌|fruit', 'strawberry|🍓|fruit', 'grape|🍇|fruit', 'orange|🍊|fruit', 'cherry|🍒|fruit', 'pear|🍐|fruit', 'watermelon|🍉|fruit',
+      'lettuce|🥬|vegetable', 'broccoli|🥦|vegetable', 'carrot|🥕|root,vegetable', 'corn|🌽|seed,vegetable?', 'peanut|🥜|seed', 'chestnut|🌰|seed'
+    ],
+    foodKinds: { fruit: 'a fruit', vegetable: 'a vegetable', seed: 'a seed we eat', root: 'a root we eat' },
+    where: [
+      'cactus|🌵|in the hot, dry desert|a', 'palm|🌴|on a sunny beach|a', 'pine|🌲|on cold, snowy mountains|a', 'rice|🌾|in a wet, flooded field|a',
+      'tulip|🌷|in a spring garden|', 'sunflower|🌻|in a sunny field|', 'rose|🌹|in a garden|', 'clover|☘️|on a lawn|'
+    ],
+    seasons: [
+      'spring|🌸|Spring is rainy and green.', 'summer|☀️|Summer is hot and sunny.', 'fall|🍂|Fall is cool and windy.', 'winter|⛄|Winter is cold and snowy.'
+    ],
+    seasonQs: [
+      'spring|When do the first flowers of the year bloom?', 'spring|When do seeds sprout and trees grow new leaves?', 'spring|When do rain showers help new plants pop up?',
+      'summer|When is it hot, with lots of sun to help plants grow?', 'summer|When are the days long, hot and sunny?',
+      'fall|When do leaves change colour and fall?', 'fall|When do farmers pick apples and pumpkins?',
+      'winter|When do many trees have no leaves, and plants rest under the snow?', 'winter|When is the ground cold and covered in snow?'
+    ],
+    alike: [['tree', 'pine', 'palm'], ['flower', 'tulip', 'sunflower', 'rose'], ['grass', 'sprout', 'clover', 'wheat'], ['apple', 'cherry', 'strawberry'], ['peanut', 'chestnut'], ['lettuce', 'broccoli']],
+    clues: {
+      sciPlantName: 'Look at each picture again.', sciPartTap: 'Look at which part is coloured in.', sciPart: 'Think about what each part of a plant does.',
+      sciGrow: 'Think about the order things grow, one step at a time.', sciPlantWhere: 'Think about what the place is like.', sciSeason: 'Think about the weather and what plants do then.',
+      fruit: 'Fruits are sweet and grow from flowers.', vegetable: 'Vegetables are leaves, stems, roots and seeds we eat with a meal.',
+      seed: 'Seeds grow inside fruits and pods, and some are good to eat.', root: 'Look for the one that grows under the soil.'
     }
   }
 };

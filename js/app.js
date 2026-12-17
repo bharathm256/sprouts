@@ -214,7 +214,7 @@
     if (choice) {
       input = `<div class="choices">${q.choices.map((c, i) => {
         const out = P.out.includes(c), right = P.done && c === q.a;
-        return `<button class="choice${q.pics ? ' pic' : ''}${out ? ' out' : ''}${right ? ' correct' : ''}" data-choice="${i}" ${q.pics ? `aria-label="${esc(c)}" ` : ''}${out || P.done ? 'disabled' : ''}>${esc(q.pics ? q.pics[c] : c)}</button>`;
+        return `<button class="choice${q.pics ? ' pic' : ''}${out ? ' out' : ''}${right ? ' correct' : ''}" data-choice="${i}" ${q.pics ? `aria-label="${esc(c)}" ` : ''}${out || P.done ? 'disabled' : ''}>${q.pics ? NS.picHtml(q.pics[c]) : esc(c)}</button>`;
       }).join('')}</div>`;
     } else {
       input = `<div class="ans"><span style="font-weight:800">Answer</span><div class="box${word ? ' wordbox' : ''}${P.in ? ' filled' : ''}" aria-live="polite">${P.in ? esc(P.in) : '&nbsp;'}</div></div>`;
@@ -472,7 +472,7 @@
     return `<section class="card"><div class="head" style="margin:0 0 6px"><h3 style="margin:0">Enter ${who}'s answers</h3><button class="back" data-cancelgrade>Back</button></div>
       <p class="soft">${esc(NS.sheets.dayLabel(s.day))} · sheet ${esc(s.code)}. Type what was written in each box. Leave it empty if it wasn't answered.</p>
       <form id="ws-grade" class="form">${secs.map((sec, si) => `<h3 style="margin-top:10px">${si + 1}. ${esc(sec.skill.name)}</h3><div class="gradegrid">${sec.qs.map(q => { i++; return `<label class="gq" for="ga-${i}"><span class="ws-n">${i}</span><span class="gqt">${esc(NS.sheets.label(q))}</span>${typeof q.a !== 'string' ? `<input id="ga-${i}" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off">`
-        : q.mode === 'choice' ? `<select id="ga-${i}"><option value="">blank</option>${q.choices.map(c => `<option${q.pics ? ` value="${esc(c)}"` : ''}>${esc(q.pics ? q.pics[c] + ' ' + c : c)}</option>`).join('')}</select>`
+        : q.mode === 'choice' ? `<select id="ga-${i}"><option value="">blank</option>${q.choices.map(c => `<option${q.pics ? ` value="${esc(c)}"` : ''}>${esc(q.pics && !q.pics[c].startsWith('<svg') ? q.pics[c] + ' ' + c : c)}</option>`).join('')}</select>`
         : `<input id="ga-${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" class="txt">`}</label>`; }).join('')}</div>`).join('')}
       <button class="buy big" type="submit">Check answers</button></form></section>`;
   }

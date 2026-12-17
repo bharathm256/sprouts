@@ -539,9 +539,9 @@
   /* ---------- science ---------- */
   const SCI = ALL.find(x => x.id === 'sci-k-animals'), SC = NS.SCI, sciStages = lvl => JR.stages().filter(g => g.level === lvl);
   const asked = q => { const o = q.op; return o.kind === 'sciName' ? [q.a] : o.kind === 'sciFood' ? q.choices.filter(c => SC.has(o.who, 'f', c)) : q.choices.filter(c => SC.has(c, o.f, o.trait)); };
-  test('science: only grade K, with two skills, added last after math and spelling', () => {
+  test('science: only grade K, with three skills, added last after math and spelling', () => {
     eq(NS.SCIENCE_CURRICULUM.map(g => g.id).join(','), 'K'); eq(NS.SUBJECTS.map(x => x.id).join(','), 'math,spelling,science');
-    eq(ALL.length, 40); eq(ALL[38].id, 'sci-k-animals'); eq(ALL[ALL.length - 1].id, 'sci-k-living'); eq(ALL[ALL.length - 1].subj, 'science');
+    eq(ALL.length, 41); eq(ALL[38].id, 'sci-k-animals'); eq(ALL[39].id, 'sci-k-living'); eq(ALL[ALL.length - 1].id, 'sci-k-plants'); eq(ALL[ALL.length - 1].subj, 'science');
     eq(ALL.slice(0, 38).map(x => x.id).join(','), 'k-count,k-more,k-bigger,k-add,k-sub,k-make10,k-story,g1-add,g1-sub,g1-missing,g1-three,g1-tensones,g1-tens,g1-story,g2-add,g2-sub,g2-skip,g2-place,g2-arrays,g2-money,g2-story,sp-k-first,sp-k-last,sp-k-vowel,sp-k-cvc,sp-k-sight,sp-1-digraph,sp-1-blend,sp-1-magice,sp-1-team,sp-1-endings,sp-1-sight,sp-2-team,sp-2-bossyr,sp-2-suffix,sp-2-compound,sp-2-contract,sp-2-sight');
     eq(NS.subjectName('science'), 'Science');
   });
@@ -696,6 +696,98 @@
     ok(h.includes('Read these aloud') && h.includes('For science,'), 'read-aloud page');
     secs[0].qs.forEach(q => { ok(h.includes(NS.esc(q.say)), 'read-aloud text'); q.choices.forEach(c => ok(h.includes(`<i></i>${q.pics[c]}`), 'circle with emoji')); });
     ok(h.includes('ws-choices pics') && h.includes('Answer key'), 'pictures and key');
+    const g = WS.grade(secs, secs[0].qs.map(q => q.a)); eq(g.right, 6); eq(g.total, 6);
+  });
+  /* ---------- science: plants ---------- */
+  const PLT = ALL.find(x => x.id === 'sci-k-plants'), PD = NS.SCIENCE.plants, PS = NS.SCI.plantSpecs, pfood = {};
+  PD.foods.forEach(l => { const [w, , k] = l.split('|'); pfood[w] = k.replace(/\?/g, '').split(','); });
+  const pwhere = {}; PD.where.forEach(l => { const [w, , at] = l.split('|'); pwhere[w] = at; });
+  const pgrow = {}; PD.grow.forEach(l => { const [id, st] = l.split('|'); pgrow[id] = st.split(','); });
+  const pcorrect = q => {   // the choices that are right according to the data
+    const o = q.op, seq = Object.values(pgrow).find(st => q.choices.every(c => st.includes(c)));
+    if (o.kind === 'sciPlantName') return q.choices.filter(c => q.q === `Tap the ${c}.`);
+    if (o.kind === 'sciPart') return q.choices.filter(c => PD.partQs.includes(`${c}|${q.q}`) || q.q === `Tap the ${c}.`);
+    if (o.kind === 'sciGrow') return q.choices.filter(c => c === q.a && seq.includes(c));
+    if (o.kind === 'sciPlantFood') return q.choices.filter(c => pfood[c].includes({ 'Which one is a fruit?': 'fruit', 'Which one is a vegetable?': 'vegetable', 'Which one is a seed we eat?': 'seed', 'Which one is a root we eat?': 'root' }[q.q]));
+    if (o.kind === 'sciPlantWhere') return q.choices.filter(c => q.q === `Which plant grows ${pwhere[c]}?`);
+    return q.choices.filter(c => PD.seasonQs.includes(`${c}|${q.q}`));
+  };
+  test('sci-k-plants: exactly one choice is right by the data, and the answer has a picture', () => {
+    for (let L = 1; L <= 5; L++) for (let i = 0; i < 600; i++) {
+      const q = gen(PLT, L); eq(pcorrect(q).join(), q.a, `L${L} ${q.q} [${q.choices}]`);
+      ok(/^sci:(pname|part|grow|pfood|where|season):/.test(q.key), q.key); eq(q.say, q.q); eq(q.op.k, 'sci'); ok(q.pics[q.a], 'picture');
+      eq(q.choices.length, L === 1 ? 3 : 4); ok(q.pic === '' || !q.pic.startsWith('<svg'), 'q.pic is an emoji or empty');
+      if (L === 2) eq(q.choices.slice().sort().join(), 'flower,leaf,root,stem'); if (L === 3) eq(q.choices.slice().sort().join(), pgrow[q.key.split(':')[2]].slice().sort().join());
+    }
+  });
+  test('sci-k-plants: question kinds by level, no look-alike or repeated pictures in one question', () => {
+    for (let i = 0; i < 1500; i++) {
+      const L = 1 + (i % 5), q = gen(PLT, L), kinds = { 1: ['sciPlantName'], 2: ['sciPart'], 3: ['sciGrow'], 4: ['sciPlantFood'], 5: ['sciPlantWhere', 'sciSeason'] }[L];
+      ok(kinds.includes(q.op.kind), q.q);
+      PD.alike.forEach(g => ok(q.choices.filter(c => g.includes(c)).length < 2, 'look-alikes: ' + q.choices));
+      eq(new Set(q.choices.map(c => q.pics[c])).size, q.choices.length, 'same picture twice: ' + q.choices);
+    }
+  });
+  test('sci-k-plants: the detective names the mistake for every wrong choice, without giving the answer away', () => {
+    for (let L = 1; L <= 5; L++) for (let i = 0; i < 600; i++) {
+      const q = gen(PLT, L);
+      q.choices.filter(c => c !== q.a).forEach(c => {
+        const d = NS.diagAny(q, c);
+        ok(d && d.m && NS.MISTAKE_NAMES[d.k] && /^sci/.test(d.k) && !NS.FOCUS[d.k], `no tip for ${c}: ${q.q}`);
+        ok(!/undefined|NaN/.test(d.m), d.m);
+        if (!new RegExp(`\\b${q.a}\\b`, 'i').test(q.q)) ok(!new RegExp(`\\b${q.a}\\b`, 'i').test(d.m), `tip gives away "${q.a}": ${d.m} / ${q.q}`);
+      });
+    }
+    eq(NS.MISTAKE_NAMES.sciPlantName, 'Plant names'); eq(NS.MISTAKE_NAMES.sciPart, 'Plant parts'); eq(NS.MISTAKE_NAMES.sciGrow, 'Seed to plant');
+    eq(NS.MISTAKE_NAMES.sciPlantFood, 'Food from plants'); eq(NS.MISTAKE_NAMES.sciPlantWhere, 'Where plants grow'); eq(NS.MISTAKE_NAMES.sciSeason, 'Plants in each season');
+  });
+  test('sci-k-plants: every level has at least 12 different questions and reaches every one', () => {
+    for (let L = 1; L <= 5; L++) {
+      const keys = new Set(); for (let i = 0; i < 4000; i++) keys.add(gen(PLT, L).key);
+      ok(keys.size >= 12, `L${L}: ${keys.size}`); eq(keys.size, PS[L].length, `L${L} reaches every question`);
+      eq(new Set(PS[L].map(x => x.key)).size, PS[L].length, `L${L} keys are unique`);
+    }
+    const all = [].concat(PS[1], PS[2], PS[3], PS[4], PS[5]).map(x => x.key); eq(new Set(all).size, all.length, 'keys unique across levels');
+    const other = new Set([].concat(SC.specs[1], SC.specs[2], SC.specs[3], SC.specs[4], SC.specs[5], LS[1], LS[2], LS[3], LS[4], LS[5]).map(x => x.key)); all.forEach(k => ok(!other.has(k), 'shares a key: ' + k));
+  });
+  test('sci-k-plants: a stage never repeats a question', () => {
+    JR.stages().forEach(stg => { for (let run = 0; run < 25; run++) {
+      const recent = [], keys = [];
+      for (let i = 0; i < stg.questions; i++) { const q = NS.pickFresh(() => gen(PLT, stg.level), recent); NS.remember(recent, q); keys.push(q.key); }
+      eq(new Set(keys).size, keys.length, `L${stg.level}: ${keys}`);
+    } });
+  });
+  test('sci-k-plants: with ctx.recent the first questions are all different', () => {
+    for (let L = 1; L <= 5; L++) {
+      const recent = [], keys = [], n = Math.min(PS[L].length, 60);
+      for (let i = 0; i < n; i++) { const q = NS.GEN.sci(L, null, PLT.p, { recent }); NS.remember(recent, q); keys.push(q.key); }
+      eq(new Set(keys).size, n, `L${L}`);
+    }
+  });
+  test('sci-k-plants: answers are lower-case letters and the topic switch leaves Animals and Living things alone', () => {
+    for (let L = 1; L <= 5; L++) PS[L].forEach(sp => ok(/^[a-z]+$/.test(sp.a), sp.a));
+    for (let i = 0; i < 300; i++) for (let L = 1; L <= 5; L++) { ok(!/^sci:(pname|part|grow|pfood|where|season):/.test(NS.GEN.sci(L, null, SCI.p, null).key), 'animals'); ok(!/^sci:(pname|part|grow|pfood|where|season):/.test(NS.GEN.sci(L, null, LIV.p, null).key), 'living'); }
+  });
+  test('sci-k-plants: emoji are old enough for older tablets, and the part drawings are safe SVG', () => {
+    const OK = new Set([...'🌳🌸🌿🌵🌻🌷🌲🌴🌹🌱☘🌾🌰🍎🍌🍓🍇🍊🍒🍐🍉🥬🥦🥕🌽🥜☀🍂⛄'].map(c => c.codePointAt(0)));
+    const used = PD.names.concat(PD.foods, PD.where, PD.seasons).map(l => l.split('|')[1]).concat(Object.values(PD.growEmoji));
+    used.forEach(e => [...e.replace(/️/g, '')].forEach(c => ok(OK.has(c.codePointAt(0)), 'emoji not on the list: ' + e)));
+    [0x1FAB7, 0x1FAB4, 0x1FAB5, 0x1FAD1, 0x1FADB].forEach(c => ok(!used.some(e => e.codePointAt(0) === c), 'too new: ' + c.toString(16)));
+    eq(Object.keys(PD.parts).join(), 'root,stem,leaf,flower');
+    Object.values(PD.parts).forEach(v => { ok(typeof v === 'string' && v.startsWith('<svg'), 'svg'); ok(!/<script|href/i.test(v), 'unsafe svg'); });
+    eq(new Set(Object.values(PD.parts)).size, 4);
+  });
+  test('picHtml: drawings pass through and anything else is escaped', () => {
+    eq(NS.picHtml('<svg></svg>'), '<svg></svg>'); eq(NS.picHtml('<b>'), '&#60;b&#62;'); eq(NS.picHtml('🌵'), '🌵');
+  });
+  test('worksheet: plants stage sheet with drawings is repeatable, has a read-aloud page, circles pictures and marks answers', () => {
+    const mk = () => WS.encode({ seed: 777, items: [{ id: 'sci-k-plants', L: 2, n: 6, stage: 0 }] });
+    eq(mk(), mk());
+    const sheet = { code: mk(), day: '2026-12-05', key: true }, secs = WS.questions(sheet.code, profile), h = WS.html(sheet, secs, profile);
+    eq(secs[0].qs.length, 6); eq(new Set(secs[0].qs.map(q => q.key)).size, 6);
+    eq(WS.html(sheet, WS.questions(sheet.code, profile), profile), h, 'same sheet every time');
+    ok(h.includes('Read these aloud') && h.includes('For science,'), 'read-aloud page');
+    ok(h.includes('ws-choices pics') && h.includes('<i></i><svg'), 'drawings in circles');
     const g = WS.grade(secs, secs[0].qs.map(q => q.a)); eq(g.right, 6); eq(g.total, 6);
   });
   test('worksheet: a mixed sheet reads both spelling and science aloud and is titled Learning', () => {
