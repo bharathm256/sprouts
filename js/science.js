@@ -1,10 +1,12 @@
 /*
   SCIENCE QUESTION GENERATOR  –  NS.GEN.sci(L, focus, p, ctx)
-  Uses the animal table in data/science.js. A science question looks like:
+  Two topics, chosen by p.topic: 'animals' (the default) uses the animal table in data/science.js; 'living' uses D.living (living things
+  and what they need). A science question looks like:
     { q: question, a: answer (lower-case word), subj: 'science', mode: 'choice', choices: [words], pics: { word: emoji },
       key: unique id for no-repeat picking, pic: emoji the question is about (optional), say: read aloud, h: a science fact,
       op: { k: 'sci', kind, f, trait, who, tips } for the mistake detective (tips: a short tip for each wrong choice), v: "Show me" picture }
-  Level 1 names the animal; 2 sounds and moves; 3 babies and homes; 4 food and body covering; 5 groups and day or night.
+  Animals, level 1 names the animal; 2 sounds and moves; 3 babies and homes; 4 food and body covering; 5 groups and day or night.
+  Living things, level 1 alive or not alive; 2 the same with tricky pictures; 3 what animals need; 4 what plants need; 5 what happens when a need is missing.
 */
 (function () {
   const { R } = NS, D = NS.SCIENCE;
@@ -94,12 +96,78 @@
     };
   }
 
+  // ---------- topic: living things ----------
+  const LV = D.living, the = w => (LV.the.includes(w) ? 'the ' + w : art(w));
+  const things = LV.things.map(l => { const [w, e, al, lv, r] = l.split('|'); return { w, e, alive: al === '1', tricky: lv === 't', r }; });
+  const stuff = LV.stuff.map(l => { const [w, e, r] = l.split('|'); return { w, e, r }; });
+  const tBy = {}, sBy = {};
+  things.forEach(t => { tBy[t.w] = t; });
+  stuff.forEach(t => { sBy[t.w] = t; });
+  const lpic = w => (LV.needs[w] || (tBy[w] && tBy[w].e) || sBy[w].e);
+  const lAlike = (a, b) => LV.alike.some(g => g.includes(a) && g.includes(b));
+  const livingSpecs = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+  const ladd = (L, kind, key, sp) => livingSpecs[L].push(Object.assign({ L, kind, key }, sp));
+  things.forEach(t => {
+    const ask = t.alive ? 'yes' : 'no';
+    ladd(t.tricky ? 2 : 1, 'sciAlive', `sci:alive:${ask}:${t.w}`, { a: t.w, ask });
+  });
+  LV.animals.forEach(w => Object.keys(LV.animalNeed).forEach(n => ladd(3, 'sciAnimalNeed', `sci:aneed:${w}:${n}`, { a: n, who: w })));
+  LV.plants.forEach(w => Object.keys(LV.plantFact).forEach(n => ladd(4, 'sciPlantNeed', `sci:pneed:${w}:${n}`, { a: n, who: w })));
+  LV.plants.forEach(w => Object.keys(LV.plantMissing).forEach(n => ladd(5, 'sciMissing', `sci:missing:${n}:${w}`, { a: 'wilted', who: w, cause: n })));
+  LV.missing.forEach(l => { const [who, q, a, fact] = l.split('|'); ladd(5, 'sciMissing', `sci:missing:${a}:${who}`, { a, who, q, fact }); });
+  NS.SCI.livingSpecs = livingSpecs;
+
+  // what is true about a thing, e.g. "A dog is alive. It eats, drinks, breathes and grows."
+  const thingFact = w => `${cap(the(w))} is ${tBy[w].alive ? '' : 'not '}alive. It ${tBy[w].r}.`;
+
+  function buildLiving(sp, L) {
+    const n = L === 1 ? 3 : 4, a = sp.a, who = sp.who;
+    let cands, q, fact, tip;
+    if (sp.kind === 'sciAlive') {
+      const alive = sp.ask === 'yes';
+      cands = things.filter(t => t.alive !== alive && (alive ? (L === 1 ? !t.tricky : t.tricky) : (L === 1 ? !t.tricky : true))).map(t => t.w);
+      q = alive ? 'Which one is alive?' : 'Which one is not alive?'; fact = thingFact(a);
+      tip = d => `${thingFact(d)} ${LV.clues[alive ? 'sciAlive' : 'sciNotAlive']}`;
+    } else {
+      cands = stuff.map(t => t.w);
+      tip = d => `${cap(art(d))} ${sBy[d].r}, but it does not keep a living thing alive. ${LV.clues[sp.kind === 'sciPlantNeed' ? 'sciPlantNeed' : 'sciAnimalNeed']}`;
+      if (sp.kind === 'sciAnimalNeed') {
+        q = { food: `${cap(art(who))} is hungry. What does it need?`, water: `${cap(art(who))} is thirsty. What does it need?`,
+          air: `What does ${art(who)} breathe in to stay alive?`, shelter: `Where can ${art(who)} stay safe from the rain and cold?` }[a];
+        fact = `${cap(art(who))} needs ${LV.animalNeed[a]}.`;
+      } else if (sp.kind === 'sciPlantNeed') {
+        q = { water: `${cap(art(who))} is thirsty. What does it need?`, sunlight: `${cap(art(who))} is stuck in a dark room. What does it need?`,
+          air: `What does ${art(who)} take in through its leaves?` }[a];
+        fact = `${cap(art(who))} ${LV.plantFact[a]}`;
+      } else if (sp.q) {
+        q = sp.q; fact = sp.fact;
+        tip = d => `${cap(art(d))} ${sBy[d].r}, but it does not keep a living thing alive. ${LV.clues.sciAnimalNeed}`;
+      } else {
+        // a plant that is missing something: the wilted plant is the right pick, the healthy plants are wrong
+        cands = LV.healthy.filter(x => x !== who);
+        q = sp.cause === 'water' ? `This ${who} has no water. What will happen to it?` : `This ${who} is kept in the dark with no sunlight. What will happen to it?`;
+        fact = `${cap(art(who))} ${LV.plantMissing[sp.cause]}`;
+        tip = d => `${cap(art(d))} has all it needs, so it stays healthy. ${LV.clues.sciMissing}`;
+      }
+    }
+    const picked = [a];
+    shuffle(cands).forEach(c => { if (picked.length < n && !picked.some(x => lAlike(x, c))) picked.push(c); });
+    const pics = {}, tips = {};
+    picked.forEach(w => { pics[w] = a === 'wilted' && w === a ? '🥀' : lpic(w); });
+    picked.slice(1).forEach(w => { tips[w] = tip(w); });
+    return {
+      subj: 'science', mode: 'choice', q, say: q, a, choices: shuffle(picked), pics, key: sp.key, h: fact,
+      op: { k: 'sci', kind: sp.kind, f: null, trait: null, who, tips }, pic: who ? lpic(who) : '', v: { t: 'word', word: a, pic: pics[a], rule: fact }
+    };
+  }
+
   NS.GEN.sci = (L, f, p, ctx) => {
+    const living = !!p && p.topic === 'living', pool = (living ? livingSpecs : specs)[L], build1 = living ? buildLiving : build;
     // never repeat: pick from questions not asked recently; if all were asked, use one from the older half
-    const pool = specs[L], recent = (ctx && ctx.recent) || [], age = i => recent.indexOf(pool[i].key);
+    const recent = (ctx && ctx.recent) || [], age = i => recent.indexOf(pool[i].key);
     const idx = pool.map((_, i) => i), fresh = idx.filter(i => age(i) < 0);
     const oldest = idx.slice().sort((a, b) => age(a) - age(b)).slice(0, Math.max(1, Math.floor(idx.length / 2)));
     const from = fresh.length ? fresh : oldest;
-    return build(pool[from[R(0, from.length - 1)]], L);
+    return build1(pool[from[R(0, from.length - 1)]], L);
   };
 })();

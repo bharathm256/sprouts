@@ -539,9 +539,9 @@
   /* ---------- science ---------- */
   const SCI = ALL.find(x => x.id === 'sci-k-animals'), SC = NS.SCI, sciStages = lvl => JR.stages().filter(g => g.level === lvl);
   const asked = q => { const o = q.op; return o.kind === 'sciName' ? [q.a] : o.kind === 'sciFood' ? q.choices.filter(c => SC.has(o.who, 'f', c)) : q.choices.filter(c => SC.has(c, o.f, o.trait)); };
-  test('science: only grade K, with one skill, added last after math and spelling', () => {
+  test('science: only grade K, with two skills, added last after math and spelling', () => {
     eq(NS.SCIENCE_CURRICULUM.map(g => g.id).join(','), 'K'); eq(NS.SUBJECTS.map(x => x.id).join(','), 'math,spelling,science');
-    eq(ALL.length, 39); eq(ALL[ALL.length - 1].id, 'sci-k-animals'); eq(ALL[ALL.length - 1].subj, 'science');
+    eq(ALL.length, 40); eq(ALL[38].id, 'sci-k-animals'); eq(ALL[ALL.length - 1].id, 'sci-k-living'); eq(ALL[ALL.length - 1].subj, 'science');
     eq(ALL.slice(0, 38).map(x => x.id).join(','), 'k-count,k-more,k-bigger,k-add,k-sub,k-make10,k-story,g1-add,g1-sub,g1-missing,g1-three,g1-tensones,g1-tens,g1-story,g2-add,g2-sub,g2-skip,g2-place,g2-arrays,g2-money,g2-story,sp-k-first,sp-k-last,sp-k-vowel,sp-k-cvc,sp-k-sight,sp-1-digraph,sp-1-blend,sp-1-magice,sp-1-team,sp-1-endings,sp-1-sight,sp-2-team,sp-2-bossyr,sp-2-suffix,sp-2-compound,sp-2-contract,sp-2-sight');
     eq(NS.subjectName('science'), 'Science');
   });
@@ -610,6 +610,93 @@
     ok(!/Math/.test(h), 'nothing says Math');
     const g = WS.grade(secs, secs[0].qs.map(q => q.a)); eq(g.right, 6); eq(g.total, 6);
     ok(WS.label(secs[0].qs[0]).includes(secs[0].qs[0].q), 'marking label');
+  });
+  /* ---------- science: living things ---------- */
+  const LIV = ALL.find(x => x.id === 'sci-k-living'), LD = NS.SCIENCE.living, LS = NS.SCI.livingSpecs;
+  const lthing = {}; LD.things.forEach(l => { const [w, e, al] = l.split('|'); lthing[w] = al === '1'; });
+  const lcorrect = q => {   // the choices that are right according to the data
+    const o = q.op;
+    if (o.kind === 'sciAlive') return q.choices.filter(c => lthing[c] === (q.q === 'Which one is alive?'));
+    if (q.a === 'wilted') return q.choices.filter(c => c === 'wilted');
+    return q.choices.filter(c => LD.needs[c]);
+  };
+  test('animals: question keys of fixed worksheet codes did not change', () => {
+    const keys = (L, n) => WS.questions(WS.encode({ seed: 321, items: [{ id: 'sci-k-animals', L, n, stage: 0 }] }), profile)[0].qs.map(q => q.key).join(',');
+    eq(keys(1, 6), 'sci:name:pig,sci:name:bat,sci:name:bear,sci:name:hamster,sci:name:ant,sci:name:eagle');
+    eq(keys(5, 6), 'sci:group:mammal:pig,sci:group:mammal:bat,sci:group:mammal:monkey,sci:group:mammal:dog,sci:time:day:bee,sci:group:bird:bird');
+    eq(keys(3, 8), 'sci:baby:piglet:pig,sci:home:nest:eagle,sci:home:grassland:lion,sci:baby:puppy:dog,sci:home:hive:bee,sci:home:ocean:crab,sci:home:barn:cow,sci:baby:kitten:cat');
+    eq(SC.specs[1].length, NS.SCIENCE.animals.length);
+  });
+  test('sci-k-living: exactly one choice is right by the data, and the answer has a picture', () => {
+    for (let L = 1; L <= 5; L++) for (let i = 0; i < 600; i++) {
+      const q = gen(LIV, L); eq(lcorrect(q).join(), q.a, `L${L} ${q.q} [${q.choices}]`);
+      ok(/^sci:(alive|aneed|pneed|missing):/.test(q.key), q.key); eq(q.say, q.q); eq(q.op.k, 'sci');
+    }
+  });
+  test('sci-k-living: question kinds by level, no look-alike or repeated pictures in one question', () => {
+    const kinds = { 1: 'sciAlive', 2: 'sciAlive', 3: 'sciAnimalNeed', 4: 'sciPlantNeed', 5: 'sciMissing' };
+    for (let i = 0; i < 1500; i++) {
+      const L = 1 + (i % 5), q = gen(LIV, L); eq(q.op.kind, kinds[L], q.q);
+      LD.alike.forEach(g => ok(q.choices.filter(c => g.includes(c)).length < 2, 'look-alikes: ' + q.choices));
+      eq(new Set(q.choices.map(c => q.pics[c])).size, q.choices.length, 'same picture twice: ' + q.choices);
+    }
+  });
+  test('sci-k-living: the detective names the mistake for every wrong choice, without giving the answer away', () => {
+    for (let L = 1; L <= 5; L++) for (let i = 0; i < 600; i++) {
+      const q = gen(LIV, L);
+      q.choices.filter(c => c !== q.a).forEach(c => {
+        const d = NS.diagAny(q, c);
+        ok(d && d.m && NS.MISTAKE_NAMES[d.k] && /^sci/.test(d.k) && !NS.FOCUS[d.k], `no tip for ${c}: ${q.q}`);
+        ok(!/undefined|NaN/.test(d.m), d.m);
+        if (!new RegExp(`\\b${q.a}\\b`, 'i').test(q.q)) ok(!new RegExp(`\\b${q.a}\\b`, 'i').test(d.m), `tip gives away "${q.a}": ${d.m} / ${q.q}`);
+      });
+    }
+    eq(NS.MISTAKE_NAMES.sciAlive, 'Alive or not alive'); eq(NS.MISTAKE_NAMES.sciMissing, 'When a need is missing');
+  });
+  test('sci-k-living: every level has at least 12 different questions and reaches every one', () => {
+    for (let L = 1; L <= 5; L++) {
+      const keys = new Set(); for (let i = 0; i < 4000; i++) keys.add(gen(LIV, L).key);
+      ok(keys.size >= 12, `L${L}: ${keys.size}`); eq(keys.size, LS[L].length, `L${L} reaches every question`);
+      eq(new Set(LS[L].map(x => x.key)).size, LS[L].length, `L${L} keys are unique`);
+    }
+    const all = [].concat(LS[1], LS[2], LS[3], LS[4], LS[5]).map(x => x.key); eq(new Set(all).size, all.length, 'keys unique across levels');
+    const anim = new Set([].concat(SC.specs[1], SC.specs[2], SC.specs[3], SC.specs[4], SC.specs[5]).map(x => x.key)); all.forEach(k => ok(!anim.has(k), 'shares a key with Animals: ' + k));
+  });
+  test('sci-k-living: a stage never repeats a question', () => {
+    JR.stages().forEach(stg => { for (let run = 0; run < 25; run++) {
+      const recent = [], keys = [];
+      for (let i = 0; i < stg.questions; i++) { const q = NS.pickFresh(() => gen(LIV, stg.level), recent); NS.remember(recent, q); keys.push(q.key); }
+      eq(new Set(keys).size, keys.length, `L${stg.level}: ${keys}`);
+    } });
+  });
+  test('sci-k-living: with ctx.recent the first questions are all different', () => {
+    for (let L = 1; L <= 5; L++) {
+      const recent = [], keys = [], n = Math.min(LS[L].length, 60);
+      for (let i = 0; i < n; i++) { const q = NS.GEN.sci(L, null, LIV.p, { recent }); NS.remember(recent, q); keys.push(q.key); }
+      eq(new Set(keys).size, n, `L${L}`);
+    }
+  });
+  test('sci-k-living: answers are lower-case letters and the topic switch leaves Animals alone', () => {
+    for (let L = 1; L <= 5; L++) LS[L].forEach(sp => ok(/^[a-z]+$/.test(sp.a), sp.a));
+    eq(NS.GEN.sci(2, null, {}, { recent: [] }).key.slice(0, 4), 'sci:'); ok(!/^sci:(alive|aneed|pneed|missing):/.test(NS.GEN.sci(3, null, undefined, null).key), 'default is Animals');
+    ok(!/^sci:(alive|aneed|pneed|missing):/.test(NS.GEN.sci(3, null, SCI.p, null).key), 'animals topic');
+  });
+  test('sci-k-living: emoji are old enough for older tablets', () => {
+    const OK = new Set([...'🐶🐱🐦🐟🐄🐴🐰🦆🐖🐸🐝🦋🌳🌸🌷⚽🥄✏📖👟🎩🔑🔔🥁⏰🛏🎈☂🌱🍄🌵🌻🌲🌴🌹🐜🐌🐢🐞🧸🔥☀🤖🚗⛄☁🌙🌈✈📺🖍🍬📱🍽💧💨🏠🥀'].map(c => c.codePointAt(0)));
+    const used = LD.things.concat(LD.stuff).map(l => l.split('|')[1]).concat(Object.values(LD.needs), ['🥀']);
+    used.forEach(e => [...e.replace(/️/g, '')].forEach(c => ok(OK.has(c.codePointAt(0)), 'emoji not on the list: ' + e)));
+    [0x1FAA8, 0x1FA91, 0x1FAB4, 0x1FAB1, 0x1FA81].forEach(c => ok(!used.some(e => e.codePointAt(0) === c), 'too new: ' + c.toString(16)));
+  });
+  test('worksheet: living things stage sheet is repeatable, has a read-aloud page, circles pictures and marks answers', () => {
+    const mk = () => WS.encode({ seed: 654, items: [{ id: 'sci-k-living', L: 3, n: 6, stage: 0 }] });
+    eq(mk(), mk());
+    const sheet = { code: mk(), day: '2026-12-05', key: true }, secs = WS.questions(sheet.code, profile), h = WS.html(sheet, secs, profile);
+    eq(secs[0].qs.length, 6); eq(new Set(secs[0].qs.map(q => q.key)).size, 6);
+    eq(WS.html(sheet, WS.questions(sheet.code, profile), profile), h, 'same sheet every time');
+    ok(h.includes('Read these aloud') && h.includes('For science,'), 'read-aloud page');
+    secs[0].qs.forEach(q => { ok(h.includes(NS.esc(q.say)), 'read-aloud text'); q.choices.forEach(c => ok(h.includes(`<i></i>${q.pics[c]}`), 'circle with emoji')); });
+    ok(h.includes('ws-choices pics') && h.includes('Answer key'), 'pictures and key');
+    const g = WS.grade(secs, secs[0].qs.map(q => q.a)); eq(g.right, 6); eq(g.total, 6);
   });
   test('worksheet: a mixed sheet reads both spelling and science aloud and is titled Learning', () => {
     const sheet = { code: WS.encode({ seed: 9, items: [{ id: 'sp-k-sight', L: 1, n: 3 }, { id: 'sci-k-animals', L: 4, n: 3 }] }), day: '2026-12-05' };
