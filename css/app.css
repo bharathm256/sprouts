@@ -263,6 +263,7 @@ th{font-size:13px;color:var(--soft)}
 .box.wordbox{min-width:min(100%,260px);letter-spacing:.08em;font-size:38px}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .choice{min-height:72px;border-radius:20px;border:3px solid var(--line);background:var(--panel);font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:clamp(26px,3.4vw,36px);letter-spacing:.03em;transition:transform .08s}
+.choice.pic{font-size:64px;line-height:1.1;letter-spacing:0}
 .choice:active{transform:scale(.96)}
 .choice.out{opacity:.35;text-decoration:line-through}
 .choice.correct{border-color:var(--grass);background:var(--grass2);opacity:1}
@@ -290,6 +291,7 @@ th{font-size:13px;color:var(--soft)}
 .ws-letters em{font-style:normal;font-size:26px;font-weight:800}
 .ws-choices{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}
 .ws-choices span{display:flex;align-items:center;gap:6px;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:24px}
+.ws-choices.pics span{font-size:44px;line-height:1;gap:10px}
 .ws-choices i{width:20px;height:20px;border:2.5px solid #15304a;border-radius:50%}
 .ws-note{display:block;color:#c2410c;font-size:14px}
 .ws-aloud{margin:6px 0 0;padding-left:28px;font-size:15px;line-height:1.6}

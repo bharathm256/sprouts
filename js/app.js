@@ -56,6 +56,8 @@
   const MUTED = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const MATHI = '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#23a85f"/><text x="14" y="19" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="13" fill="#fff">123</text></svg>';
   const ABCI = '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#ff5f3d"/><text x="14" y="19" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="13" fill="#fff">abc</text></svg>';
+  const SCII = '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#3fa9f5"/><path d="M11 6h6M12.5 6v6L8 21a1.6 1.6 0 0 0 1.5 2h9a1.6 1.6 0 0 0 1.5-2l-4.5-9V6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12.5" cy="19" r="1.5" fill="#fff"/><circle cx="16" cy="16.5" r="1" fill="#fff"/></svg>';
+  const SUBJI = { math: MATHI, spelling: ABCI, science: SCII };
   const MOON = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z" fill="#ffc21a" stroke="#c98d00" stroke-width="1.2"/><circle cx="19" cy="5" r="1.3" fill="#ffc21a"/></svg>';
   const LOGO = '<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff"/><path d="M20 32V18" stroke="#23a85f" stroke-width="4" stroke-linecap="round"/><path d="M20 22c-8 0-11-5-11-10 7 0 11 4 11 10zM20 19c0-7 4-11 12-11 0 6-4 11-12 11z" fill="#23a85f"/></svg>';
   const ICON = {
@@ -104,15 +106,15 @@
       <div class="meta">Not practised for a while: ${wl.map(x => esc(x.name)).join(', ')}</div></div>
       <button class="buy w" data-water>${DROP} Water ${wl.length > 1 ? 'them' : 'it'} · 5 questions</button></div>`;
   }
-  const gradePicker = () => S.settings.lockGrade ? '' :
+  const gradePicker = () => S.settings.lockGrade || subj().grades.length < 2 ? '' :
     `<div class="grades">${GRADES.map(g => `<button class="gr" data-grade="${g.id}" aria-pressed="${S.settings.grade === g.id}" aria-label="${esc(g.name)}">${g.id}</button>`).join('')}</div>`;
   function learn() {
     LG.rollToday(S, Date.now());
     const G = grade(), nx = G.skills.find(x => JR.done(S.sk[x.id]) < JR.total() && !JR.waiting(S.sk[x.id], today())), t = S.today, goal = S.settings.goal;
     $('view').innerHTML = `
       <div class="row">
-        ${NS.SUBJECTS.map(x => `<button class="subj${S.subject === x.id ? ' on' : ''}" data-subject="${x.id}">${x.id === 'math' ? MATHI : ABCI} ${x.name}</button>`).join('')}
-        ${['Reading', 'Science'].map(n => `<button class="subj off" disabled>${n} <small>soon</small></button>`).join('')}
+        ${NS.SUBJECTS.map(x => `<button class="subj${S.subject === x.id ? ' on' : ''}" data-subject="${x.id}">${SUBJI[x.id]} ${x.name}</button>`).join('')}
+        ${['Reading'].map(n => `<button class="subj off" disabled>${n} <small>soon</small></button>`).join('')}
       </div>
       ${waterBanner()}
       <div class="head">
@@ -212,7 +214,7 @@
     if (choice) {
       input = `<div class="choices">${q.choices.map((c, i) => {
         const out = P.out.includes(c), right = P.done && c === q.a;
-        return `<button class="choice${out ? ' out' : ''}${right ? ' correct' : ''}" data-choice="${i}" ${out || P.done ? 'disabled' : ''}>${esc(c)}</button>`;
+        return `<button class="choice${q.pics ? ' pic' : ''}${out ? ' out' : ''}${right ? ' correct' : ''}" data-choice="${i}" ${q.pics ? `aria-label="${esc(c)}" ` : ''}${out || P.done ? 'disabled' : ''}>${esc(q.pics ? q.pics[c] : c)}</button>`;
       }).join('')}</div>`;
     } else {
       input = `<div class="ans"><span style="font-weight:800">Answer</span><div class="box${word ? ' wordbox' : ''}${P.in ? ' filled' : ''}" aria-live="polite">${P.in ? esc(P.in) : '&nbsp;'}</div></div>`;
@@ -223,7 +225,7 @@
       <div class="pbar"><button class="back" data-tab="learn">← Skills</button>${head}</div>
       <div class="practice${choice ? ' wide' : ''}">
         <div class="qcard"><div class="qmain">
-          <div class="qmeta"><span class="chip g">Grade ${x.g}</span><span class="chip g">${x.subj === 'spelling' ? 'Spelling' : 'Math'}</span><span class="chip">${P.stage != null ? `Stage ${P.stage + 1}` : `Level ${lvl(P.id)}`}</span><span class="chip g">Question ${P.stage != null ? `${Math.min(P.n, P.total)} of ${P.total}` : P.n}</span>${q.f ? `<span class="chip d">Mistake practice: ${esc(NS.MISTAKE_NAMES[q.f])}</span>` : ''}${S.dblLeft ? `<span class="chip">2× coins: ${S.dblLeft} left</span>` : ''}</div>
+          <div class="qmeta"><span class="chip g">Grade ${x.g}</span><span class="chip g">${NS.subjectName(x.subj)}</span><span class="chip">${P.stage != null ? `Stage ${P.stage + 1}` : `Level ${lvl(P.id)}`}</span><span class="chip g">Question ${P.stage != null ? `${Math.min(P.n, P.total)} of ${P.total}` : P.n}</span>${q.f ? `<span class="chip d">Mistake practice: ${esc(NS.MISTAKE_NAMES[q.f])}</span>` : ''}${S.dblLeft ? `<span class="chip">2× coins: ${S.dblLeft} left</span>` : ''}</div>
           <div class="q ${q.word || word ? 'word' : ''}">${esc(q.q)}</div>
           ${prompt}
           ${input}
@@ -339,7 +341,7 @@
         <section class="card"><h3>Progress report</h3>
           <p class="soft">${S.answered} questions · ${S.answered ? Math.round(S.correct / S.answered * 100) : 0}% right first time · best run ${S.best} · today ${S.today.date === LG.dayKey(now) ? S.today.n : 0} of ${st.goal}</p>
           <div class="scroll"><table class="stack"><thead><tr><th>Skill</th><th>Stages</th><th>Questions</th><th>Right 1st try</th><th>Last practised</th></tr></thead><tbody>
-            ${shown.map(x => { const r = S.sk[x.id] || { s: 0, n: 0, c: 0, t: 0 }; return `<tr><td data-l="Skill">${x.g} · ${x.subj === 'spelling' ? 'Spelling: ' : ''}${esc(x.name)}${wilt(x.id) ? ' <span class="tag water">wilting</span>' : ''}</td><td data-l="Stages">${JR.done(r)}/${JR.total()} · ★${JR.starCount(r)}</td><td data-l="Questions">${r.n}</td><td data-l="Right 1st try">${r.n ? Math.round(r.c / r.n * 100) + '%' : '—'}</td><td data-l="Last practised">${rel(r.t)}</td></tr>`; }).join('')}
+            ${shown.map(x => { const r = S.sk[x.id] || { s: 0, n: 0, c: 0, t: 0 }; return `<tr><td data-l="Skill">${x.g} · ${x.subj !== 'math' ? NS.subjectName(x.subj) + ': ' : ''}${esc(x.name)}${wilt(x.id) ? ' <span class="tag water">wilting</span>' : ''}</td><td data-l="Stages">${JR.done(r)}/${JR.total()} · ★${JR.starCount(r)}</td><td data-l="Questions">${r.n}</td><td data-l="Right 1st try">${r.n ? Math.round(r.c / r.n * 100) + '%' : '—'}</td><td data-l="Last practised">${rel(r.t)}</td></tr>`; }).join('')}
           </tbody></table></div>
           <h3 style="margin-top:16px">Tricky spots</h3>${tricky(ms, mx)}
         </section>
@@ -470,7 +472,7 @@
     return `<section class="card"><div class="head" style="margin:0 0 6px"><h3 style="margin:0">Enter ${who}'s answers</h3><button class="back" data-cancelgrade>Back</button></div>
       <p class="soft">${esc(NS.sheets.dayLabel(s.day))} · sheet ${esc(s.code)}. Type what was written in each box. Leave it empty if it wasn't answered.</p>
       <form id="ws-grade" class="form">${secs.map((sec, si) => `<h3 style="margin-top:10px">${si + 1}. ${esc(sec.skill.name)}</h3><div class="gradegrid">${sec.qs.map(q => { i++; return `<label class="gq" for="ga-${i}"><span class="ws-n">${i}</span><span class="gqt">${esc(NS.sheets.label(q))}</span>${typeof q.a !== 'string' ? `<input id="ga-${i}" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off">`
-        : q.mode === 'choice' ? `<select id="ga-${i}"><option value="">blank</option>${q.choices.map(c => `<option>${esc(c)}</option>`).join('')}</select>`
+        : q.mode === 'choice' ? `<select id="ga-${i}"><option value="">blank</option>${q.choices.map(c => `<option${q.pics ? ` value="${esc(c)}"` : ''}>${esc(q.pics ? q.pics[c] + ' ' + c : c)}</option>`).join('')}</select>`
         : `<input id="ga-${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" class="txt">`}</label>`; }).join('')}</div>`).join('')}
       <button class="buy big" type="submit">Check answers</button></form></section>`;
   }
@@ -530,7 +532,7 @@
     }).join('');
     const more = NS.JOURNEY.moreComing ? `<div class="jnode soon" style="left:${X(N)}%;top:${Y(N)}px"><div class="jbtn">?</div><div class="jlab"><b>More stages</b><small>coming soon!</small></div></div>` : '';
     $('view').innerHTML = `<div class="pbar"><button class="back" data-tab="learn">← Skills</button>
-        <div class="jhead"><h2>${esc(x.name)}</h2><span class="soft">${x.subj === 'spelling' ? 'Spelling' : 'Math'} · Grade ${x.g} · ★ ${JR.starCount(r)} of ${N * 3}</span></div>
+        <div class="jhead"><h2>${esc(x.name)}</h2><span class="soft">${NS.subjectName(x.subj)} · Grade ${x.g} · ★ ${JR.starCount(r)} of ${N * 3}</span></div>
         ${cur >= N ? '<span class="tag done" style="font-size:16px;padding:6px 14px">All stages done!</span>' : wait ? `<span class="waitnote">${MOON} Great work today! Stage ${cur + 1} opens tomorrow.</span>` : `<button class="buy big" data-stage="${cur}">${cur ? 'Continue' : 'Start'}: Stage ${cur + 1}</button>`}</div>
       <div class="jmap" style="height:${height}px">
         <svg class="jpath" viewBox="0 0 100 ${height}" preserveAspectRatio="none" aria-hidden="true"><path d="${curve(rows)}" class="all"/>${cur > 0 ? `<path d="${curve(Math.min(cur, N - 1) + 1)}" class="done"/>` : ''}</svg>

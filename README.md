@@ -2,10 +2,10 @@
 
 (Formerly "Number Sprouts". Saved progress and old backup files still work.)
 
-Math and spelling practice for kids (Kindergarten, Grade 1, Grade 2) that runs on a Fire tablet. It works offline,
+Math, spelling and science practice for kids (Kindergarten, Grade 1, Grade 2) that runs on a Fire tablet. It works offline,
 has no accounts or ads, and keeps everything on the tablet (plus your own Google Drive, if you turn that on).
 
-- **Math**: 21 skills; **Spelling**: 17 skills, all aligned to US Common Core
+- **Math**: 21 skills; **Spelling**: 17 skills, all aligned to US Common Core; **Science**: Kindergarten Animals (tap the picture)
 - **Journeys**: every skill is a path of 20 stages (Seed → Forest, 4 stages per difficulty level). Finish a stage to unlock the next, earn up to 3 stars each. **One new stage per skill per day**: after passing a stage, the next one opens tomorrow (replaying earlier stages is always allowed). More stages can be released later (`data/journey.js`)
 - **Avatar**: build your own kid (skin, hair, shirt) and dress it with shop items. It cheers on the question screen: jumps for joy when right, looks sad when wrong, then cheers you up
 - **No repeats**: questions (especially spelling words) aren't repeated within a stage and are spread out over time
@@ -75,6 +75,9 @@ This is perfect for testing, but it only works while the Mac is serving it, and 
 | Learn → **Spelling** → Grade 1 → Vowel teams | Picture, sentence with a blank, the word is read aloud, 3 spellings to tap |
 | Tap a wrong spelling | It's crossed out, the detective explains (e.g. "Listen for the vowel team oa"), tap again |
 | Spelling stages 3–4 / 5 | Letter tiles, then the full alphabet keyboard |
+| Learn → **Science** → Animals | Heading "Kindergarten science", no grade picker, one Animals card |
+| Science stage 1 | The question is read aloud, 3 big pictures to tap (no words) |
+| Tap a wrong picture | It fades, the detective gives an animal tip, no *Try again* button; a second wrong tap shows the answer |
 | Speaker button (top bar) | Sounds off / on |
 | Parent corner → Worksheets → pick skills → Make worksheet | Preview of the sheet, then **Print** |
 | Enter answers for that sheet | Each answer marked ✓/✗, coins and stars added, celebration if 80% or more |
@@ -123,6 +126,14 @@ dropped blend letters, wrong vowel team, er/ir/ur, sound-alike words (their/ther
 Words, pictures and sentences are in `data/spelling.js`, one line each, so they're easy to add to. On worksheets,
 spelling questions show the picture and sentence, and a **For grown-ups** page lists what to read aloud.
 
+## 7. Science
+
+Kindergarten **Animals** (NGSS K-LS1-1) is the first science topic. Every question is read aloud once and answered by tapping one of
+3 or 4 pictures (no words, so non-readers can play). Levels: **1** name the animal · **2** animal sounds and how animals move ·
+**3** babies and homes · **4** what animals eat, fur / feathers / scales · **5** birds, fish, bugs and mammals, day and night animals.
+A wrong tap gets a short science tip from the mistake detective. On worksheets your kid circles the picture, and the
+**For grown-ups** page lists what to read aloud. Animals and their facts are in `data/science.js`, one line each.
+
 If the tablet has no text-to-speech voice, the *Hear it* button is hidden; the picture and sentence still work.
 On Fire tablets: Settings → Accessibility → Text-to-Speech should have a voice installed.
 
@@ -153,6 +164,7 @@ On a computer you can also choose *Save as PDF* in the print dialog to keep shee
 | `data/shop.js` | Shop items and avatar colours. New avatar items also need a drawing in `js/avatar.js` |
 | `data/curriculum.js` | Which skills are in each grade, their order and names |
 | `data/spelling.js` | Spelling skills, word lists, pictures, sentences and tricky-word misspellings |
+| `data/science.js` | Science skills and the animal facts (sounds, babies, homes, food, groups) behind the questions |
 | `data/word-problems.js` | Story problems and interest packs, plain text with `{name}`, `{a}` etc. Add as many as you like |
 | `js/generators.js` | How number questions are made and how levels change them |
 | `js/detective.js` | Mistake patterns and their messages |
@@ -167,9 +179,9 @@ index.html  manifest.webmanifest  sw.js   app shell, install info, offline cache
 css/app.css                               styles
 js/core.js logic.js store.js app.js       helpers, scoring rules, saving, screens
 js/worksheets.js fx.js                    printable worksheets, celebrations, sounds and read-aloud
-js/spelling.js subjects.js                spelling questions, list of subjects
+js/spelling.js science.js subjects.js     spelling and science questions, list of subjects
 js/journey.js avatar.js                   journey rules and no-repeat picking, the avatar drawing
-data/spelling.js                          spelling curriculum and words
+data/spelling.js science.js                spelling and science curriculum and content
 js/generators.js detective.js visuals.js  questions, mistake detective, pictures
 data/curriculum.js word-problems.js       editable content
 fonts/ icons/                             bundled so nothing loads from the internet
